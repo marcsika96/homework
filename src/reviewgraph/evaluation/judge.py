@@ -37,10 +37,11 @@ SHUFFLE_SEED = 2026
 class JudgeVerdict(BaseModel):
     """What the judge model returns."""
 
+    # `reason` before `label`: the judge reasons first, then rates (judge prompt version 2).
+    reason: str = Field(description="One or two sentences that name the line or the rule that decided it")
     label: Literal["valid", "minor", "invalid"] = Field(
         description="valid: a real defect; minor: true but cosmetic; invalid: wrong or not confirmable"
     )
-    reason: str = Field(description="One sentence that names the line or the rule that decided it")
 
 
 class VerdictRecord(BaseModel):

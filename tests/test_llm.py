@@ -27,7 +27,7 @@ from reviewgraph.llm import (
 )
 from reviewgraph.schemas import ReviewOutput, RunStats
 
-VALID = ReviewOutput(findings=[])
+VALID = ReviewOutput.from_findings([])
 
 
 def test_valid_reply_needs_one_call():
@@ -126,7 +126,9 @@ def test_cut_off_answer_without_reasoning_setting_gets_the_normal_retry():
     call_structured(model, ReviewOutput, [HumanMessage("review this")])
 
     assert model.used_reasoning == [None, None]
-    assert "not valid for the required format" in model.received[1][-1].content
+    retry = model.received[1][-1].content
+    assert "did not match the required format" in retry
+    assert "<error>" in retry and "Its fields are candidates," in retry
 
 
 def test_failure_message_says_why_the_last_answer_ended():

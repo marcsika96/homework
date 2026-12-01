@@ -69,6 +69,7 @@ def _review(result: ReviewResult, repo: GitRepo, sha: str, path: str, model: Bas
             output, raw_messages = call_structured(model, ReviewOutput, messages)
             add_usage(result.stats, raw_messages)
             result.findings = clean_findings(output.findings, file_text, path)
+            result.rejected = output.rejected
             return
         except StructuredOutputError as e:
             add_usage(result.stats, e.raw_messages)

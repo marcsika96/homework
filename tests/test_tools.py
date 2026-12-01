@@ -18,6 +18,14 @@ def test_three_tools_with_descriptions_and_without_a_commit_argument(tools):
         assert "sha" not in tool.args and "commit" not in tool.args
 
 
+def test_tool_descriptions_come_from_prompts_and_are_not_indented(tools):
+    # Until 2026-12-01 they were the docstrings, sent with 8 spaces in front of every line.
+    assert f"up to {MAX_LINES} lines" in tools["read_file"].description
+    assert f"up to {MAX_HITS} hits" in tools["search_code"].description
+    for tool in tools.values():
+        assert not any(line.startswith(" ") for line in tool.description.splitlines())
+
+
 def test_tools_for_an_unknown_commit_cannot_be_made(tiny_repo):
     with pytest.raises(UnknownCommit):
         make_tools(tiny_repo.repo, "0123abc")

@@ -17,10 +17,6 @@ First numbers (counted only, no finding checked yet):
 | Agent kept / dropped by the self-check | 11 / 12 | 11 / 14 |
 | Agent latency median / p95 | 89.5 / 397.6 s | 95.7 / 398.5 s |
 
-### Sort the baseline findings of version 2 into groups A to E
-
-- **What:** check the 44 findings against the code, starting with the two units that rose: I3 `backend/classes.py` (3 → 11) and I3 `usecases/add_class.py` (2 → 5). Question: did the "concrete case per finding" rule make the model write more and longer findings? The p95 latency doubled (40.7 → 90.2 s), which points the same way.
-
 ### Compare the agent with version 1, unit by unit
 
 - **What:** drafts, kept findings and self-check reasons (`checks`) of all 26 units against version 1. Version 1 has no stored reasons, so only kept/dropped can be compared there; for version 2 count how many drop reasons are correct.
@@ -29,7 +25,16 @@ First numbers (counted only, no finding checked yet):
 
 ### Decide the prompts of 6.3 and freeze them
 
-- **What:** after the two comparisons above: keep version 2, go back to version 1, or a version 3 that keeps the self-check rules of version 2 and drops the reviewer's "concrete case" rule. Decide whether experiment 3 (look up the callers before reporting a missing check) is needed: it depends on whether group D findings still appear. Then freeze the prompts, add the judge examples (see "The judge prompt has no examples" below), run the judge (notebook section 10) on the frozen dev runs, and only after that the test set.
+- **What:** after the agent comparison above: keep version 2, go back to version 1, or a version 3 that keeps the self-check rules of version 2 and drops the reviewer's "concrete case" rule. Decide whether experiment 3 (look up the callers before reporting a missing check) is needed: it depends on whether group D findings still appear. Then freeze
+- **Baseline result (2026-12-01, section "Baseline dev run, prompt version 2" in `notes.md`):** the rise 35 → 44 is entirely group A (4 → 13), the model reasoning inside `explanation` and concluding "no defect" while the item stays. D fell 9 → 5 but did not vanish; C rose 4 → 7. A further option there: let the model write the concrete case before it commits to `severity` (a schema change of both systems). the prompts, add the judge examples
+- **Update 2026-12-01:** prompt version 3 (section "Prompt version 3" in `notes.md`) takes that option and rewrites all prompts; it needs its dev runs (baseline about 8 minutes, agent about 1 hour on the T4, folder `-p3`) before the decision. The agent comparison of version 2 above is still useful as the reference for version 3. (see "The judge prompt has no examples" below), run the judge (notebook section 10) on the frozen dev runs, and only after that the test set.
+
+### Explanations cut off before a quote character
+
+- **What:** 5 of 44 baseline explanations of version 2 (2 of 35 in version 1) stop in the middle of a sentence, each right before a quote character in code (`F(`, `response[`, `request.POST.get(`, `subscription[`). The `fix` fields of the same findings keep their quotes. One of them is the `DurationField` finding, so the judge would see only half a sentence.
+- **Why not done:** found while sorting the findings on 2026-12-01; the cause is not known. The stored records have only the parsed `Finding`, not the raw answer, so it needs a rerun of one affected unit with the raw Ollama output (I1 `sign_in.py` is the fastest, 7 s on the T4).
+- **If it is done later:** before the freeze, because a cut-off explanation changes what the judge rates.
+- **Likely cause (2026-12-01, not confirmed):** an unescaped `"` inside a JSON string, which the decoding grammar accepts as the end of the string. Prompt version 3 tells the model to write code with single quotes and never a double quote in a text field. If the version 3 runs still have cut-off explanations, the rerun with the raw output above is still needed.
 
 ### The reason of the dropped `DurationField` verdict of `bench_local.py`
 

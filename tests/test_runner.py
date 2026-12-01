@@ -25,7 +25,7 @@ def make_units(tiny_repo, split: str = "dev") -> list[Unit]:
 def one_finding() -> ReviewOutput:
     finding = Finding(file=VIEWS, line_start=7, line_end=7, category="project-rule", severity="high",
                       explanation="The view reads from the database directly.", fix="Use a database function.")
-    return ReviewOutput(findings=[finding])
+    return ReviewOutput.from_findings([finding])
 
 
 def test_file_name_of_a_unit(tmp_path):
@@ -36,7 +36,7 @@ def test_file_name_of_a_unit(tmp_path):
 
 def test_every_unit_gets_a_file_with_the_result_and_where_it_came_from(tiny_repo, tmp_path):
     units = make_units(tiny_repo)
-    model = ScriptedChatModel(replies=[ReviewOutput(findings=[]), one_finding()])
+    model = ScriptedChatModel(replies=[ReviewOutput.from_findings([]), one_finding()])
 
     summary = run_units(units, "baseline", tiny_repo.repo, model, runs_dir=tmp_path)
 
@@ -51,7 +51,7 @@ def test_every_unit_gets_a_file_with_the_result_and_where_it_came_from(tiny_repo
 
 def test_the_agent_record_holds_the_tool_budget(tiny_repo, tmp_path):
     units = make_units(tiny_repo)[:1]
-    model = ScriptedChatModel(replies=[AIMessage(content="Nothing to look up."), ReviewOutput(findings=[])])
+    model = ScriptedChatModel(replies=[AIMessage(content="Nothing to look up."), ReviewOutput.from_findings([])])
 
     run_units(units, "agent", tiny_repo.repo, model, runs_dir=tmp_path)
 
@@ -62,7 +62,7 @@ def test_the_agent_record_holds_the_tool_budget(tiny_repo, tmp_path):
 
 def test_a_second_run_skips_the_stored_units(tiny_repo, tmp_path):
     units = make_units(tiny_repo)
-    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput(findings=[]), one_finding()]), runs_dir=tmp_path)
+    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput.from_findings([]), one_finding()]), runs_dir=tmp_path)
     second_model = ScriptedChatModel(replies=[])
 
     summary = run_units(units, "baseline", tiny_repo.repo, second_model, runs_dir=tmp_path)
@@ -77,7 +77,7 @@ def test_an_interrupted_run_continues_where_it_stopped(tiny_repo, tmp_path):
 
     units = make_units(tiny_repo)
     with pytest.raises(KeyboardInterrupt):
-        run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput(findings=[]), ctrl_c]), runs_dir=tmp_path)
+        run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput.from_findings([]), ctrl_c]), runs_dir=tmp_path)
     assert len(load_records(units, "baseline", runs_dir=tmp_path)) == 1     # the first unit was stored
 
     summary = run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[one_finding()]), runs_dir=tmp_path)
@@ -100,7 +100,7 @@ def test_a_failed_review_is_stored_and_not_repeated(tiny_repo, tmp_path):
 
 def test_the_daily_quota_stops_the_run_and_stores_nothing_for_that_unit(tiny_repo, tmp_path):
     units = make_units(tiny_repo)
-    model = ScriptedChatModel(replies=[ReviewOutput(findings=[]), ValueError(QUOTA_ERROR)])
+    model = ScriptedChatModel(replies=[ReviewOutput.from_findings([]), ValueError(QUOTA_ERROR)])
 
     summary = run_units(units, "baseline", tiny_repo.repo, model, runs_dir=tmp_path)
 
@@ -116,7 +116,7 @@ def test_an_overloaded_model_stops_the_run_and_stores_nothing_for_that_unit(tiny
     # The errors of 2026-11-18. A ValueError is not retried, so the scripted
     # model needs one reply per unit; in a real run this is what is left after the retries.
     units = make_units(tiny_repo)
-    model = ScriptedChatModel(replies=[ReviewOutput(findings=[]), ValueError(error)])
+    model = ScriptedChatModel(replies=[ReviewOutput.from_findings([]), ValueError(error)])
 
     summary = run_units(units, "baseline", tiny_repo.repo, model, runs_dir=tmp_path)
 
@@ -139,7 +139,7 @@ def test_the_eval_command_says_when_the_model_is_overloaded(tiny_repo, tmp_path,
 
 def test_a_record_of_another_prompt_version_is_run_again(tiny_repo, tmp_path, monkeypatch):
     units = make_units(tiny_repo)[:1]
-    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput(findings=[])]), runs_dir=tmp_path)
+    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput.from_findings([])]), runs_dir=tmp_path)
     monkeypatch.setattr(runner, "PROMPT_VERSION", "next")
 
     summary = run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[one_finding()]), runs_dir=tmp_path)
@@ -150,8 +150,8 @@ def test_a_record_of_another_prompt_version_is_run_again(tiny_repo, tmp_path, mo
 
 def test_a_new_verifier_mode_runs_the_agent_again_but_not_the_baseline(tiny_repo, tmp_path, monkeypatch):
     units = make_units(tiny_repo)[:1]
-    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput(findings=[])]), runs_dir=tmp_path)
-    agent_replies = [AIMessage(content="Nothing to look up."), ReviewOutput(findings=[])]
+    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput.from_findings([])]), runs_dir=tmp_path)
+    agent_replies = [AIMessage(content="Nothing to look up."), ReviewOutput.from_findings([])]
     run_units(units, "agent", tiny_repo.repo, ScriptedChatModel(replies=list(agent_replies)), runs_dir=tmp_path)
     # Now OLLAMA_VERIFY_REASONING is set: only the agent's name changes.
     stored = load_record(record_path(tmp_path, "baseline", units[0].id)).result.model
@@ -195,7 +195,7 @@ def test_eval_refuses_the_test_set_without_its_flag(tiny_repo, tmp_path, no_mode
 def test_eval_cached_shows_the_stored_runs_without_a_model(tiny_repo, tmp_path, no_model, capsys):
     units = make_units(tiny_repo)
     runs = tmp_path / "runs"
-    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput(findings=[]), one_finding()]), runs_dir=runs)
+    run_units(units, "baseline", tiny_repo.repo, ScriptedChatModel(replies=[ReviewOutput.from_findings([]), one_finding()]), runs_dir=runs)
     capsys.readouterr()
 
     exit_code = cli.main(["eval", "--units", str(write_units_file(tmp_path, units)), "--runs", str(runs), "--cached"])
@@ -208,7 +208,7 @@ def test_eval_cached_shows_the_stored_runs_without_a_model(tiny_repo, tmp_path, 
 
 def test_eval_runs_the_chosen_system_on_the_first_units(tiny_repo, tmp_path, monkeypatch, capsys):
     units = make_units(tiny_repo)
-    model = ScriptedChatModel(replies=[ReviewOutput(findings=[])])
+    model = ScriptedChatModel(replies=[ReviewOutput.from_findings([])])
     monkeypatch.setattr(cli, "get_chat_model", lambda: model)
     monkeypatch.setattr(cli, "check_ollama", lambda needs_tools: None)
     monkeypatch.setattr(cli, "get_settings", lambda: type("Settings", (), {"target_repo_path": str(tiny_repo.path)})())

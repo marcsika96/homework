@@ -11,7 +11,7 @@ from reviewgraph.llm import (
     is_transient_error,
 )
 from reviewgraph.prompts import REVIEW_SYSTEM_PROMPT
-from reviewgraph.schemas import Finding, ReviewOutput
+from reviewgraph.schemas import Candidate, Finding, ReviewOutput
 
 VIEWS = "app/studio/views.py"
 
@@ -29,7 +29,7 @@ def make_finding(line_start: int, line_end: int, file: str = VIEWS) -> Finding:
 
 
 def test_baseline_returns_the_findings_of_one_call(tiny_repo):
-    model = FakeModel([reply(ReviewOutput(findings=[make_finding(7, 7)]), tokens=(900, 150))])
+    model = FakeModel([reply(ReviewOutput.from_findings([make_finding(7, 7)]), tokens=(900, 150))])
 
     result = review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, unit_id=f"I4:{VIEWS}", model=model)
 
@@ -44,7 +44,7 @@ def test_baseline_returns_the_findings_of_one_call(tiny_repo):
 
 
 def test_baseline_sends_system_prompt_rules_and_numbered_diff(tiny_repo):
-    model = FakeModel([reply(ReviewOutput(findings=[]))])
+    model = FakeModel([reply(ReviewOutput.from_findings([]))])
 
     review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -57,7 +57,7 @@ def test_baseline_sends_system_prompt_rules_and_numbered_diff(tiny_repo):
 
 
 def test_baseline_repairs_lines_and_file_name(tiny_repo):
-    model = FakeModel([reply(ReviewOutput(findings=[make_finding(40, 3, file="views.py")]))])
+    model = FakeModel([reply(ReviewOutput.from_findings([make_finding(40, 3, file="views.py")]))])
 
     result = review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -67,7 +67,7 @@ def test_baseline_repairs_lines_and_file_name(tiny_repo):
 
 
 def test_no_findings_is_a_valid_result(tiny_repo):
-    model = FakeModel([reply(ReviewOutput(findings=[]))])
+    model = FakeModel([reply(ReviewOutput.from_findings([]))])
 
     result = review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -132,7 +132,7 @@ def waits(monkeypatch) -> list[float]:
 
 
 def test_server_error_is_retried(tiny_repo, waits):
-    model = FakeModel([overloaded(), reply(ReviewOutput(findings=[make_finding(7, 7)]))])
+    model = FakeModel([overloaded(), reply(ReviewOutput.from_findings([make_finding(7, 7)]))])
 
     result = review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -173,3 +173,21 @@ def test_agent_and_baseline_use_the_same_retry_rule(tiny_repo):
             RETRY_BACKOFF_FACTOR,
         )
         assert policy.retry_on is is_transient_error
+
+
+def with_one_rejected(finding: Finding) -> ReviewOutput:
+    """An answer with the finding as a defect and one candidate at line 2 found to be no defect."""
+    output = ReviewOutput.from_findings([finding])
+    output.candidates.insert(0, Candidate(line_start=2, line_end=2, concern="Maybe unsafe.",
+                                          check="Case: none. Contract: intended.", verdict="not a defect",
+                                          category="other", severity="low", explanation="", fix=""))
+    return output
+
+
+def test_baseline_stores_the_rejected_candidates(tiny_repo):
+    model = FakeModel([reply(with_one_rejected(make_finding(7, 7)))])
+
+    result = review_baseline(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
+
+    assert result.findings == [make_finding(7, 7)]
+    assert [(c.line_start, c.verdict) for c in result.rejected] == [(2, "not a defect")]

@@ -6,6 +6,7 @@ from fnmatch import fnmatch
 from langchain.tools import tool
 
 from reviewgraph.gitrepo import GitError, GitRepo, PathNotFound, clean_path
+from reviewgraph.prompts import LIST_FILES_DESCRIPTION, READ_FILE_DESCRIPTION, SEARCH_CODE_DESCRIPTION
 
 MAX_LINES = 200
 MAX_HITS = 40
@@ -68,18 +69,10 @@ def make_tools(repo: GitRepo, sha: str) -> list:
         matches = get_close_matches(path, files + sorted(folders), n=2, cutoff=0.9)
         return f" Did you mean {' or '.join(matches)}?" if matches else ""
 
-    @tool
+    # The descriptions the model reads are in prompts.py; the docstrings are for people.
+    @tool(description=READ_FILE_DESCRIPTION.format(max_lines=MAX_LINES))
     def read_file(path: str, start_line: int = 1, end_line: int = 0) -> str:
-        """Read a file of the project as it was at the reviewed commit.
-
-        Pass the path from the project root with forward slashes, for example
-        "app/studio/forms.py". start_line and end_line choose the lines to read;
-        both are included and counted from 1. Leave end_line at 0 to read up to
-        200 lines from start_line.
-
-        Returns the requested lines, each with its line number in front, at most
-        200 lines per call. The last line says if the file has more lines.
-        """
+        """Numbered lines of a file at the commit, or a sentence that says why not."""
         try:
             path = clean_path(path)
             if not is_readable(path):
@@ -131,18 +124,9 @@ def make_tools(repo: GitRepo, sha: str) -> list:
             )
         return "\n".join(numbered)
 
-    @tool
+    @tool(description=SEARCH_CODE_DESCRIPTION.format(max_hits=MAX_HITS))
     def search_code(pattern: str, directory: str = "app") -> str:
-        """Search the project's code as it was at the reviewed commit.
-
-        pattern is an extended regular expression (as in grep -E), for example
-        "def cancel_booking" or "select_for_update|atomic". It is case sensitive.
-        directory limits the search to one folder or one file, for example
-        "app/studio/database".
-
-        Returns up to 40 hits as `path:line: text`. The last line says if there
-        were more hits.
-        """
+        """git grep -E at the commit, as `path:line: text` hits, or a sentence that says why not."""
         try:
             if not pattern.strip():
                 return "The search pattern is empty. Pass a word or a regular expression."
@@ -168,16 +152,9 @@ def make_tools(repo: GitRepo, sha: str) -> list:
             # For an invalid regular expression this is git's own message.
             return f"Search failed: {e}"
 
-    @tool
+    @tool(description=LIST_FILES_DESCRIPTION.format(max_files=MAX_FILES))
     def list_files(directory: str = "app/studio") -> str:
-        """List the files below a directory of the project, as they were at the reviewed commit.
-
-        Pass the directory from the project root with forward slashes, for
-        example "app/studio/usecases". Files in subfolders are included.
-
-        Returns one path per line, at most 200. The last line says if there
-        were more files.
-        """
+        """The readable files below a directory at the commit, or a sentence that says why not."""
         try:
             directory, note = under_app(clean_path(directory))
             listing = file_list(directory)

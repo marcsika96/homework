@@ -68,9 +68,9 @@ def test_agent_reviews_every_reviewable_file_of_the_commit(tiny_repo, monkeypatc
     # one look-up answer, then the findings; views.py also gets one self-check.
     model = use_model(monkeypatch, [
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[finding_in_views()]),
+        ReviewOutput.from_findings([finding_in_views()]),
         Verification(supported=True, reason="The view calls objects.all()."),
     ])
 
@@ -86,7 +86,7 @@ def test_agent_reviews_every_reviewable_file_of_the_commit(tiny_repo, monkeypatc
 
 
 def test_review_writes_both_reports(tiny_repo, monkeypatch):
-    use_model(monkeypatch, [ReviewOutput(findings=[]), ReviewOutput(findings=[finding_in_views()])])
+    use_model(monkeypatch, [ReviewOutput.from_findings([]), ReviewOutput.from_findings([finding_in_views()])])
 
     cli.main(review_args(tiny_repo, "--system", "baseline"))
 
@@ -98,7 +98,7 @@ def test_review_writes_both_reports(tiny_repo, monkeypatch):
 
 
 def test_baseline_makes_one_call_per_file(tiny_repo, monkeypatch, capsys):
-    model = use_model(monkeypatch, [ReviewOutput(findings=[]), ReviewOutput(findings=[finding_in_views()])])
+    model = use_model(monkeypatch, [ReviewOutput.from_findings([]), ReviewOutput.from_findings([finding_in_views()])])
 
     exit_code = cli.main(review_args(tiny_repo, "--system", "baseline"))
 
@@ -111,7 +111,7 @@ def test_a_failed_file_does_not_stop_the_other_files(tiny_repo, monkeypatch, cap
     model = use_model(monkeypatch, [
         ValueError("the API is down"),      # models.py fails in its first model call
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
     ])
 
     exit_code = cli.main(review_args(tiny_repo))
@@ -128,9 +128,9 @@ def test_verbose_prints_the_graph_steps_and_tool_calls(tiny_repo, monkeypatch, c
     use_model(monkeypatch, [
         asks_for_a_file,
         AIMessage(content="Nothing more to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
     ])
 
     exit_code = cli.main(review_args(tiny_repo, "--verbose"))
@@ -146,9 +146,9 @@ def test_verbose_prints_the_graph_steps_and_tool_calls(tiny_repo, monkeypatch, c
 def test_without_verbose_no_graph_step_is_printed(tiny_repo, monkeypatch, capsys):
     use_model(monkeypatch, [
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[]),
+        ReviewOutput.from_findings([]),
     ])
 
     cli.main(review_args(tiny_repo))
@@ -299,7 +299,7 @@ def test_invalid_structured_output_fails_one_file_only(tiny_repo, monkeypatch, c
     model = use_model(monkeypatch, [
         AIMessage(content="This is not JSON."),         # models.py: invalid twice
         AIMessage(content="Still not JSON."),
-        ReviewOutput(findings=[]),                      # views.py is fine
+        ReviewOutput.from_findings([]),                      # views.py is fine
     ])
 
     exit_code = cli.main(review_args(tiny_repo, "--system", "baseline"))
@@ -313,7 +313,7 @@ def test_invalid_structured_output_fails_one_file_only(tiny_repo, monkeypatch, c
 
 def test_a_long_api_error_is_one_line_on_the_screen_and_complete_in_the_json(tiny_repo, monkeypatch, capsys):
     long_error = "429 RESOURCE_EXHAUSTED\n" + "{'details': 'quota'}\n" * 100
-    use_model(monkeypatch, [ValueError(long_error), ReviewOutput(findings=[])])
+    use_model(monkeypatch, [ValueError(long_error), ReviewOutput.from_findings([])])
 
     cli.main(review_args(tiny_repo, "--system", "baseline"))
 

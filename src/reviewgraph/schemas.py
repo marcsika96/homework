@@ -55,9 +55,14 @@ def build_units(repo: GitRepo, increments: dict[str, str], min_added: int = 15) 
 
 
 # --- What the model returns -------------------------------------------------
-# These schemas are sent to the model as the structured-output format. They stay
-# flat and every field has a description, because the description is what the
-# model reads.
+# These schemas are sent to the model as the structured-output format. Two things
+# matter for a local model (prompt version 3, notes.md):
+# - Ollama turns the schema into a grammar for the decoder; the model does not
+#   read the field descriptions. So the prompts in prompts.py spell out every
+#   field and its order, and the descriptions here are for Gemini and for people.
+# - The model writes the fields in the order they are declared. Fields that
+#   reason come before the fields that commit to a verdict, so a model without
+#   thinking reasons first and then decides (lecture 08, 2.1: forcing reasoning).
 
 
 class Finding(BaseModel):
@@ -70,15 +75,61 @@ class Finding(BaseModel):
     fix: str = Field(description="The concrete change that removes the defect")
 
 
-class ReviewOutput(BaseModel):
-    """What the model returns. A wrapper, because structured output needs an object."""
+class Candidate(BaseModel):
+    """One spot of the change that might be wrong, checked by the reviewer before it decides.
 
-    findings: list[Finding] = Field(description="All defects found; an empty list if nothing is wrong")
+    Only a candidate with the verdict "defect" becomes a Finding. Dev runs of
+    prompt versions 1 and 2 showed why: without thinking, the model started a
+    finding, reasoned inside `explanation`, concluded "no defect" and could not
+    take the item back (group A in notes.md). Here it can say so in `verdict`.
+    """
+
+    line_start: int = Field(description="First line of the spot, numbered as in the new version of the file")
+    line_end: int = Field(description="Last line of the spot; equal to line_start for a single line")
+    concern: str = Field(description="One sentence: what might be wrong")
+    check: str = Field(description="The concrete case, what the docstring says, and where the rules put this check")
+    verdict: Literal["defect", "not a defect"] = Field(description="The result of the check")
+    category: Category = Field(description="The kind of defect; 'other' for 'not a defect'")
+    severity: Severity = Field(description="high: wrong behaviour or data; medium: wrong in some cases; low: fragile")
+    explanation: str = Field(description="For a defect: what is wrong and the concrete case; empty otherwise")
+    fix: str = Field(description="For a defect: the concrete change that removes it; empty otherwise")
+
+
+class ReviewOutput(BaseModel):
+    """What the reviewer returns. A wrapper, because structured output needs an object."""
+
+    candidates: list[Candidate] = Field(description="Every spot checked; an empty list if nothing looks wrong")
+
+    @property
+    def findings(self) -> list[Finding]:
+        """The candidates with the verdict "defect", as findings. `file` is set by clean_findings."""
+        return [
+            Finding(file="", line_start=c.line_start, line_end=c.line_end, category=c.category,
+                    severity=c.severity, explanation=c.explanation, fix=c.fix)
+            for c in self.candidates
+            if c.verdict == "defect"
+        ]
+
+    @property
+    def rejected(self) -> list[Candidate]:
+        """The candidates the reviewer checked and found to be no defect, stored for the failure analysis."""
+        return [c for c in self.candidates if c.verdict == "not a defect"]
+
+    @classmethod
+    def from_findings(cls, findings: list[Finding]) -> "ReviewOutput":
+        """The answer that reports exactly these findings (for scripted models in the tests)."""
+        return cls(candidates=[
+            Candidate(line_start=f.line_start, line_end=f.line_end, concern=f.explanation, check="",
+                      verdict="defect", category=f.category, severity=f.severity,
+                      explanation=f.explanation, fix=f.fix)
+            for f in findings
+        ])
 
 
 class Verification(BaseModel):
-    supported: bool = Field(description="True only if the quoted code really has the described defect")
-    reason: str = Field(description="One sentence that says why the finding is or is not supported")
+    # `reason` before `supported`: the verifier states what the deciding line does, then decides.
+    reason: str = Field(description="What the deciding line or rule shows, in one or two sentences")
+    supported: bool = Field(description="True only if the reason shows that the code has the defect")
 
 
 # --- What a review run produces ---------------------------------------------
@@ -106,6 +157,7 @@ class ReviewResult(BaseModel):
     model: str
     findings: list[Finding] = []
     dropped: list[Finding] = []      # removed by the self-check (agent only)
+    rejected: list[Candidate] = []   # checked by the reviewer and found to be no defect (prompt version 3)
     checks: list[Check] = []         # every verdict of the self-check with its reason, in draft order (agent only)
     trace: list[dict] = []           # tool calls and their arguments, for failure analysis
     stats: RunStats = RunStats()

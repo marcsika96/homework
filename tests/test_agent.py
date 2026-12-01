@@ -7,8 +7,9 @@ from conftest import REPLY_TOKENS, ScriptedChatModel, tool_call
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_google_genai.chat_models import GoogleAPIError, GoogleAuthenticationError, GoogleRateLimitError
 
+from reviewgraph.prompts import TOOL_BUDGET_USED_UP
 from reviewgraph.graph import build_graph, recursion_limit, review_agent
-from reviewgraph.schemas import Finding, ReviewOutput, Verification
+from reviewgraph.schemas import Candidate, Finding, ReviewOutput, Verification
 
 VIEWS = "app/studio/views.py"
 MODELS = "app/studio/models.py"
@@ -64,7 +65,7 @@ def test_full_run_with_budget_fan_out_and_self_check(tiny_repo):
     model = ScriptedChatModel(
         replies=[
             three_calls,
-            ReviewOutput(findings=[make_finding(3, "low"), make_finding(7, "high")]),
+            ReviewOutput.from_findings([make_finding(3, "low"), make_finding(7, "high")]),
             verdict({7}),
             verdict({7}),
         ]
@@ -91,7 +92,7 @@ def test_every_verdict_of_the_self_check_is_stored_with_its_reason_in_draft_orde
         return Verification(supported=kept, reason="Line 7 does it." if kept else "Line 3 is fine.")
 
     draft = [make_finding(7, "high"), make_finding(3, "low")]
-    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput(findings=draft), reasoned_verdict, reasoned_verdict])
+    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput.from_findings(draft), reasoned_verdict, reasoned_verdict])
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -105,7 +106,7 @@ def test_every_verdict_of_the_self_check_is_stored_with_its_reason_in_draft_orde
 
 def test_a_finding_the_self_check_could_not_check_is_stored_as_not_verified(tiny_repo):
     not_json = lambda messages: AIMessage(content="I think it is fine.")
-    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput(findings=[make_finding(7)]), not_json, not_json])
+    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput.from_findings([make_finding(7)]), not_json, not_json])
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -122,7 +123,7 @@ def test_the_model_is_told_its_budget_and_gets_an_answer_for_every_tool_call(tin
             tool_call("list_files", "call-3", directory="app/studio"),
         ],
     )
-    model = ScriptedChatModel(replies=[three_calls, ReviewOutput(findings=[])])
+    model = ScriptedChatModel(replies=[three_calls, ReviewOutput.from_findings([])])
 
     review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model, max_tool_calls=2)
 
@@ -132,8 +133,8 @@ def test_the_model_is_told_its_budget_and_gets_an_answer_for_every_tool_call(tin
     answers = tool_messages(findings_call)
     assert [answer.tool_call_id for answer in answers] == ["call-1", "call-2", "call-3"]
     assert "PositiveIntegerField" in answers[0].content          # models.py was really read
-    assert answers[2].content == "Tool budget used up."
-    assert "look-up phase is over" in findings_call[-1].content
+    assert answers[2].content == TOOL_BUDGET_USED_UP
+    assert "look-up is over" in findings_call[-1].content
 
 
 def test_unknown_tool_counts_and_is_answered_with_the_valid_names(tiny_repo):
@@ -141,7 +142,7 @@ def test_unknown_tool_counts_and_is_answered_with_the_valid_names(tiny_repo):
         replies=[
             AIMessage(content="", tool_calls=[tool_call("open_file", "call-1", path=MODELS)]),
             no_tool_calls(),
-            ReviewOutput(findings=[]),
+            ReviewOutput.from_findings([]),
         ]
     )
 
@@ -157,7 +158,7 @@ def test_unknown_tool_counts_and_is_answered_with_the_valid_names(tiny_repo):
 
 
 def test_no_findings_skips_the_self_check(tiny_repo):
-    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput(findings=[])])
+    model = ScriptedChatModel(replies=[no_tool_calls(), ReviewOutput.from_findings([])])
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -169,7 +170,7 @@ def test_no_findings_skips_the_self_check(tiny_repo):
 def test_findings_are_sorted_by_severity_then_line(tiny_repo):
     draft = [make_finding(6, "low"), make_finding(7, "high"), make_finding(5, "medium"), make_finding(2, "high")]
     model = ScriptedChatModel(
-        replies=[no_tool_calls(), ReviewOutput(findings=draft)] + [verdict({2, 5, 6, 7})] * 4
+        replies=[no_tool_calls(), ReviewOutput.from_findings(draft)] + [verdict({2, 5, 6, 7})] * 4
     )
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
@@ -181,7 +182,7 @@ def test_findings_are_sorted_by_severity_then_line(tiny_repo):
 def test_invalid_self_check_keeps_the_finding(tiny_repo):
     not_json = lambda messages: AIMessage(content="I think it is fine.")
     model = ScriptedChatModel(
-        replies=[no_tool_calls(), ReviewOutput(findings=[make_finding(7)]), not_json, not_json]
+        replies=[no_tool_calls(), ReviewOutput.from_findings([make_finding(7)]), not_json, not_json]
     )
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
@@ -222,7 +223,7 @@ def test_daily_quota_is_reported_and_not_retried(tiny_repo):
 
 def test_server_error_is_retried(tiny_repo, no_waiting):
     overloaded = GoogleAPIError(code=503, response_json={"error": {"code": 503, "status": "UNAVAILABLE"}})
-    model = ScriptedChatModel(replies=[overloaded, no_tool_calls(), ReviewOutput(findings=[])])
+    model = ScriptedChatModel(replies=[overloaded, no_tool_calls(), ReviewOutput.from_findings([])])
 
     result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model)
 
@@ -279,3 +280,23 @@ def test_architecture_diagram_matches_the_graph(tiny_repo):
     assert graph.get_graph().draw_mermaid().strip() in ARCHITECTURE.read_text(encoding="utf-8"), (
         "docs/architecture.md is out of date: run python scripts/draw_graph.py"
     )
+
+
+def with_one_rejected(finding: Finding) -> ReviewOutput:
+    """An answer with the finding as a defect and one candidate at line 2 found to be no defect."""
+    output = ReviewOutput.from_findings([finding])
+    output.candidates.insert(0, Candidate(line_start=2, line_end=2, concern="Maybe unsafe.",
+                                          check="Case: none. Contract: intended.", verdict="not a defect",
+                                          category="other", severity="low", explanation="", fix=""))
+    return output
+
+
+def test_agent_stores_the_rejected_candidates_apart_from_the_self_check(tiny_repo):
+    model = ScriptedChatModel(replies=[no_tool_calls(), with_one_rejected(make_finding(7)), verdict({7})])
+
+    result = review_agent(tiny_repo.repo, tiny_repo.second_sha, VIEWS, model=model, max_tool_calls=2)
+
+    assert result.error is None
+    assert [f.line_start for f in result.findings] == [7]
+    assert [(c.line_start, c.verdict) for c in result.rejected] == [(2, "not a defect")]
+    assert len(result.checks) == 1          # a rejected candidate never reaches the self-check

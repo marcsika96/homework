@@ -13,6 +13,7 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
 from reviewgraph.config import ConfigError, Settings, get_settings
+from reviewgraph.prompts import FORMAT_RETRY_REQUEST
 from reviewgraph.schemas import RunStats
 
 # The chat model's own retries are switched off (max_retries=0); with two layers
@@ -230,12 +231,8 @@ def call_structured(
             attempt_model = fallback
             attempt_messages = list(messages)
         else:
-            attempt_messages = list(messages) + [
-                HumanMessage(
-                    f"Your previous reply was not valid for the required format: {error}\n"
-                    "Answer again and follow the format exactly."
-                )
-            ]
+            fields = ", ".join(schema.model_fields)
+            attempt_messages = list(messages) + [HumanMessage(FORMAT_RETRY_REQUEST.format(error=error, fields=fields))]
 
     raise StructuredOutputError(
         f"The model did not return a valid {schema.__name__} in two attempts: {error} "

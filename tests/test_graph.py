@@ -9,6 +9,7 @@ from conftest import ScriptedChatModel, tool_call
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.types import Send
 
+from reviewgraph.prompts import TOOL_BUDGET_USED_UP
 from reviewgraph.graph import build_graph
 from reviewgraph.schemas import Finding, ReviewOutput, Verification
 
@@ -128,7 +129,7 @@ def scripted_run(tiny_repo, max_tool_calls: int) -> tuple[dict, ScriptedChatMode
     if max_tool_calls > 3:
         # With budget left the graph asks the model again, and it says it is done.
         replies.append(AIMessage(content="I have what I need."))
-    replies += [ReviewOutput(findings=[make_finding(3), make_finding(7)]), verdict, verdict]
+    replies += [ReviewOutput.from_findings([make_finding(3), make_finding(7)]), verdict, verdict]
 
     model = ScriptedChatModel(replies=replies)
     graph = build_graph(model, tiny_repo.repo, tiny_repo.second_sha, max_tool_calls=max_tool_calls)
@@ -154,7 +155,7 @@ def test_with_a_budget_of_two_the_third_tool_call_gets_the_budget_message(tiny_r
 
     answers = [message for message in state["messages"] if isinstance(message, ToolMessage)]
     assert [answer.tool_call_id for answer in answers] == ["call-1", "call-2", "call-3"]
-    assert answers[2].content == "Tool budget used up."
+    assert answers[2].content == TOOL_BUDGET_USED_UP
     assert [entry["status"] for entry in state["trace"]] == ["executed", "executed", "budget_exceeded"]
     assert state["tool_calls_used"] == 2
     # The budget is used up, so the model is not asked for more tools.
@@ -170,7 +171,7 @@ def test_self_check_uses_the_verifier_model_and_the_review_does_not(tiny_repo, m
     monkeypatch.setattr("reviewgraph.graph.verifier_model", lambda model: verifier)
     model = ScriptedChatModel(replies=[
         AIMessage(content="Nothing to look up."),
-        ReviewOutput(findings=[make_finding(3), make_finding(7)]),
+        ReviewOutput.from_findings([make_finding(3), make_finding(7)]),
     ])
 
     graph = build_graph(model, tiny_repo.repo, tiny_repo.second_sha, max_tool_calls=BUDGET)
@@ -205,7 +206,7 @@ def test_an_unreadable_look_up_answer_ends_the_look_up_and_the_review_goes_on(ti
     model = ScriptedChatModel(replies=[
         asks_for_a_tool(),                                   # round 1: one tool call, executed
         broken,                                              # round 2: the answer cannot be read
-        ReviewOutput(findings=[make_finding(7)]),
+        ReviewOutput.from_findings([make_finding(7)]),
         Verification(supported=True, reason="Scripted verdict."),
     ])
 

@@ -12,9 +12,9 @@ from langgraph.types import RetryPolicy, Send
 from reviewgraph.config import get_settings
 from reviewgraph.gitrepo import GitError, GitRepo
 from reviewgraph.llm import RETRY_BACKOFF_FACTOR, RETRY_INITIAL_INTERVAL, RETRY_MAX_ATTEMPTS, StructuredOutputError, UsageCallback, call_structured, get_chat_model, is_transient_error, model_name, verifier_model, is_unreadable_reply
-from reviewgraph.schemas import Finding, ReviewResult, Verification, clean_findings, ReviewOutput
+from reviewgraph.schemas import Candidate, Finding, ReviewResult, Verification, clean_findings, ReviewOutput
 from reviewgraph.tools import make_tools
-from reviewgraph.prompts import FINAL_INSTRUCTION, LOOKUP_REQUEST, VERIFICATION_SYSTEM_PROMPT, build_agent_system_prompt, build_review_request, build_verification_request, load_rules, render_diff, render_lookups
+from reviewgraph.prompts import FINAL_INSTRUCTION, LOOKUP_REQUEST, LOOKUP_UNREADABLE_REPLY, TOOL_BUDGET_USED_UP, UNKNOWN_TOOL, VERIFICATION_SYSTEM_PROMPT, build_agent_system_prompt, build_review_request, build_verification_request, load_rules, render_diff, render_lookups
 
 
 
@@ -31,6 +31,7 @@ class ReviewState(TypedDict, total=False):
     trace: Annotated[list[dict], operator.add]
     # findings
     draft: list[Finding]
+    rejected: list[Candidate]
     checked: Annotated[list[dict], operator.add]
     findings: list[Finding]
     dropped: list[Finding]
@@ -70,7 +71,7 @@ def build_graph(model, repo: GitRepo, sha: str, max_tool_calls: int = 8):
             entry = {"tool_call_id": None, "tool_name": None, "tool_args": {},
                       "status": "unreadable_reply", "error": str(e)}
             return {
-                "messages": [AIMessage(content="The look-up ended: my last answer could not be read.")],
+                "messages": [AIMessage(content=LOOKUP_UNREADABLE_REPLY)],
                 "trace": [entry],
             }
         return {"messages": [ai_message]}
@@ -91,11 +92,11 @@ def build_graph(model, repo: GitRepo, sha: str, max_tool_calls: int = 8):
                 status = "executed"
                 used_budget += 1
             elif used_budget < max_tool_calls and call["name"] not in tools_by_name:
-                messages.append(ToolMessage(content=f"Tool {call['name']} not found. The available tools are: {', '.join(tools_by_name.keys())}.", tool_call_id=call["id"]))
+                messages.append(ToolMessage(content=UNKNOWN_TOOL.format(name=call["name"], names=", ".join(tools_by_name)), tool_call_id=call["id"]))
                 status = "unknown_tool"  
                 used_budget += 1
             else:
-                messages.append(ToolMessage(content="Tool budget used up.", tool_call_id=call["id"]))
+                messages.append(ToolMessage(content=TOOL_BUDGET_USED_UP, tool_call_id=call["id"]))
                 status = "budget_exceeded"
             trace_entry = {
                 "tool_call_id": call["id"],
@@ -127,7 +128,8 @@ def build_graph(model, repo: GitRepo, sha: str, max_tool_calls: int = 8):
        """Step 3. Structured ReviewOutput from everything gathered so far."""
        final_prompt = HumanMessage(FINAL_INSTRUCTION)
        output, raw_messages = call_structured(model, ReviewOutput, state["messages"] + [final_prompt])
-       return {"draft": clean_findings(output.findings, repo.read(sha, state["path"]), state["path"])}
+       return {"draft": clean_findings(output.findings, repo.read(sha, state["path"]), state["path"]),
+               "rejected": output.rejected}
 
     def fan_out(state: ReviewState):
         """One verify_finding branch per draft finding."""
@@ -291,6 +293,7 @@ def _review_with_graph(
                     on_step(node, update)
         result.findings = state.get("findings", [])
         result.dropped = state.get("dropped", [])
+        result.rejected = state.get("rejected", [])
         result.checks = checks_in_draft_order(state)
     except StructuredOutputError as e:
         result.error = str(e)

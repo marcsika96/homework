@@ -6,14 +6,16 @@ from reviewgraph.prompts import (
     NO_LOOKUPS,
     NO_RULES,
     REVIEW_SYSTEM_PROMPT,
+    VERIFICATION_SYSTEM_PROMPT,
     build_agent_system_prompt,
     build_review_request,
     build_verification_request,
     load_rules,
     render_diff,
     render_lookups,
+    select_rules,
 )
-from reviewgraph.schemas import Category, Finding
+from reviewgraph.schemas import Candidate, Category, Finding, ReviewOutput, Verification
 
 
 def test_render_diff_numbers_lines_as_in_the_new_file(tiny_repo):
@@ -187,7 +189,56 @@ def test_verification_request_contains_the_looked_up_code():
                                          render_lookups(messages, trace))
     without = build_verification_request(finding, "rules", "   35   return add_class_to_schedule(request, problems)")
 
-    assert "## Code the reviewer looked up" in request
+    assert "<looked_up>\n### read_file(" in request
     assert "def __bool__(self):" in request
-    assert without.endswith(NO_LOOKUPS + "\n")
+    assert f"<looked_up>\n{NO_LOOKUPS}\n</looked_up>" in without
+
+
+# --- Prompt version 3: reason before deciding ---------------------------------
+
+
+def test_only_defect_candidates_become_findings():
+    def candidate(line: int, verdict: str) -> Candidate:
+        return Candidate(line_start=line, line_end=line, concern="c", check="k", verdict=verdict,
+                         category="logic", severity="high", explanation=f"line {line}", fix="f")
+
+    output = ReviewOutput(candidates=[candidate(3, "not a defect"), candidate(7, "defect")])
+
+    assert [(f.line_start, f.explanation) for f in output.findings] == [(7, "line 7")]
+
+
+def test_from_findings_reports_exactly_the_findings():
+    finding = Finding(file="a.py", line_start=4, line_end=5, category="validation", severity="medium",
+                      explanation="Unchecked.", fix="Check it.")
+
+    assert ReviewOutput.from_findings([finding]).findings == [finding.model_copy(update={"file": ""})]
+
+
+def test_reasoning_fields_come_before_the_decision():
+    # The model writes the fields in this order; reasoning after the verdict would only justify it.
+    candidate = list(Candidate.model_fields)
+    assert candidate.index("check") < candidate.index("verdict") < candidate.index("severity")
+    assert list(Verification.model_fields) == ["reason", "supported"]
+
+
+def test_prompts_name_every_output_field():
+    # Ollama does not show the model the schema's descriptions, so the prompt must name every field.
+    for field in Candidate.model_fields:
+        assert field in REVIEW_SYSTEM_PROMPT
+    for field in Verification.model_fields:
+        assert f"- {field}:" in VERIFICATION_SYSTEM_PROMPT
+
+
+def test_select_rules_keeps_the_code_sections():
+    text = ("# Agent Instructions\n\nIntro.\n\n## Layout and records\n\n- docs\n\n"
+            "## Implementation (`app/`)\n\n- Access: default deny.\n\n## Styling\n\n- Tokens.\n\n"
+            "## Model (`design/sysml/`)\n\n- SysML.")
+
+    selected = select_rules(text)
+
+    assert selected == "## Implementation (`app/`)\n\n- Access: default deny.\n\n## Styling\n\n- Tokens."
+
+
+def test_select_rules_keeps_everything_without_those_sections():
+    assert select_rules("# Rules\n\n## Other\n\n- x") == "# Rules\n\n## Other\n\n- x"
 

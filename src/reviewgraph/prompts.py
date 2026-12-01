@@ -4,6 +4,20 @@ The baseline and the agent share REVIEW_SYSTEM_PROMPT, the rules text and the
 rendered diff, so the only differences between them are the look-up loop and
 the self-check. The agent's system prompt is REVIEW_SYSTEM_PROMPT followed by
 LOOKUP_INSTRUCTIONS, because the baseline has no tools to be told about.
+
+How the prompts are built (prompt version 3, written for qwen3.5:9b without
+thinking; the reasons are in notes.md, "Prompt version 3"):
+
+- Reason before deciding. Every answer schema has its reasoning fields before
+  the field that decides (schemas.py), and the prompts tell the model what to
+  write in each field, because Ollama's structured output does not show the
+  model the field descriptions.
+- One check, the same three questions everywhere: the concrete case, the
+  docstring as contract, and the layer the project rules give the check.
+- Data between XML tags (<rules>, <change>, <finding>, ...), instructions outside.
+- Only the code sections of AGENTS.md (load_rules), and the task repeated in one
+  line at the end of each request, where a small model pays most attention.
+- Short examples written for the prompt, not taken from the dev units.
 """
 
 import re
@@ -13,52 +27,65 @@ from reviewgraph.gitrepo import GitRepo, PathNotFound
 # Bump on every change of a prompt in this module. It is stored with every run.
 # 2 (2026-11-23): "What is not a finding", a concrete case per finding, and the
 # matching rules of the self-check; from the dev runs of version 1 (notes.md).
-PROMPT_VERSION = "2"
+# 3 (2026-12-01): rewrite. Candidates with a check and a verdict before the
+# finding, reason before verdict in the self-check, XML delimiters, the code
+# sections of AGENTS.md only, examples; from the dev runs of version 2.
+PROMPT_VERSION = "3"
 
 RULES_FILE = "AGENTS.md"
 NO_RULES = "(This commit has no AGENTS.md. Review against general Django and Python practice.)"
+# The sections of AGENTS.md about the code. The others are about the design
+# model, the documents and the process, and only dilute the rules a reviewer
+# needs. If none of them exists, the whole file is used.
+RULE_SECTIONS = ("Implementation", "Styling")
 
 HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 REVIEW_SYSTEM_PROMPT = """\
-You are a senior Django developer who reviews one changed Python file of a \
-dance-studio web application. The code was written by an AI coding agent, and \
-the developer wants a second opinion before accepting the change.
+You review one changed Python file of a Django web application for a dance \
+studio. An AI coding agent wrote the change, and the developer wants to know \
+about real defects before accepting it. Most changes have none. A false alarm \
+costs the developer more time than a missed defect, so report only what you \
+can show.
 
-## What you get
+## Your input
 
-- The project rules (AGENTS.md) as they were at the reviewed commit.
-- The change to one file. Every line starts with its line number in the new \
-version of the file. Lines marked with "+" were added by the commit, lines \
-marked with "-" were removed and have no number, all other lines are unchanged \
-context. "..." stands for unchanged lines that are not shown.
+- <rules>: the project rules from AGENTS.md at the reviewed commit (the parts \
+about the code).
+- <change>: the change to one file. Every line starts with its line number in \
+the new version of the file. "+" marks an added line, "-" a removed line (it has \
+no number), all other lines are unchanged context. "..." stands for lines that \
+are not shown.
 
-## What counts as a finding
+## What a defect is
 
-Report a defect only if it is in the added lines, or is caused by them, and it is one of these:
+A defect is in the added lines, or is caused by them, and it is one of these:
 
-- The code behaves wrongly: wrong result, crash, lost or corrupted data, a \
-user seeing or changing something they must not.
-- The code breaks a project rule from AGENTS.md.
+- wrong behaviour: a wrong result, a crash, lost or corrupted data, or a user \
+who can see or change something they must not;
+- a broken project rule from <rules>.
 
-Do not report style, naming, missing comments, missing tests, or things you \
-would merely do differently. Do not guess about code you cannot see: if a \
-finding depends on what another file does, report it only when the visible \
-code makes the defect certain.
+These are never defects: style, naming, comments, missing tests, performance, \
+a design you would prefer, a check against calls that the visible code never \
+makes, and a claim about how Django or Python behaves that you are not sure of.
 
-## What is not a finding
+## How to review
 
-- Behaviour that the docstring or a comment of the code calls intended. The \
-docstring is the contract of a function: report it only if the code breaks what \
-the docstring states, or if what it states breaks a project rule.
-- A check that the project rules assign to another place. If AGENTS.md says \
-where access control, input validation or transactions are handled, code \
-behind that place may trust its callers; report a missing check only where the \
-rules require it.
-- A problem that needs something the visible code does not do: a caller that \
-passes wrong values, a setting that is missing, a later change.
-- A possible defect that you checked and found to be correct code. Leave it \
-out: every finding you return must describe a real defect.
+Go through the added lines and note every spot that might be wrong. Write each \
+spot as a candidate and check it with three questions before you decide:
+
+1. Concrete case: which call or input makes it go wrong, what does the code do \
+with it, and what should it do instead? Use only code you can see. No concrete \
+case: not a defect.
+2. Contract: does the docstring or a comment of this code say that the \
+behaviour is intended, or that a caller or another layer takes care of it? Then \
+it is not a defect, unless the behaviour itself breaks a rule in <rules>.
+3. Layer: do the rules put this kind of check somewhere else (for example \
+access control, input validation or transactions)? Then a missing check here is \
+not a defect.
+
+The verdict is "defect" only when question 1 has a concrete case and questions \
+2 and 3 do not excuse it.
 
 ## Categories
 
@@ -77,159 +104,339 @@ out: every finding you return must describe a real defect.
 - medium: wrong behaviour only in some cases (an edge case, a race, an unusual input)
 - low: correct behaviour, but fragile or misleading code
 
+If you are unsure between two levels, choose the lower one.
+
 ## Output
 
-For every finding give the line range in the new version of the file, the \
-category, the severity, what is wrong and what happens because of it, and the \
-concrete change that fixes it. Use the line numbers printed in front of the \
-lines.
+Return a JSON object with one list, "candidates". Write the fields of every \
+candidate in this order:
 
-Show each defect with a concrete case: the input or the call, what the code \
-does with it, and what it should do instead. If you cannot name such a case, \
-it is not a finding.
+- line_start, line_end: the lines of the spot, as numbered in <change>.
+- concern: one sentence, what might be wrong.
+- check: your answers to the three questions, in two to four sentences.
+- verdict: "defect" or "not a defect", as your check decided.
+- category and severity: for "not a defect" write "other" and "low".
+- explanation: for a defect, what is wrong and the concrete case, in one to \
+three sentences. For "not a defect" leave it empty.
+- fix: for a defect, the concrete change that removes it. For "not a defect" \
+leave it empty.
 
-If the change has no defect, return an empty list. An empty list is a good \
-answer: most changes are fine, and a wrong finding costs the developer more \
-time than a missed one.
+Only candidates with the verdict "defect" reach the developer, so a spot that \
+turns out fine costs nothing. Write each spot once. If nothing in the change \
+looks wrong, return an empty list.
+
+In the text fields write code in backticks with single quotes, for example \
+`request.POST.get('email')`. Never write a double quote character inside a text \
+field.
+
+## Two examples
+
+These show the form of a candidate, not the code you will review.
+
+<example>
+   12 + def store_window(account, window):
+   13 +     \"\"\"Stores the notification window. The use case has validated it.\"\"\"
+   14 +     Preference.objects.update_or_create(account=account, defaults={'window': window})
+
+{"line_start": 14, "line_end": 14, "concern": "The window is stored without being validated.", \
+"check": "Case: a call with an unknown window would store it. Contract: the docstring says the use \
+case has validated it, so this function may trust its caller. Layer: not needed.", \
+"verdict": "not a defect", "category": "other", "severity": "low", "explanation": "", "fix": ""}
+</example>
+
+<example>
+   20 + def can_cancel(booking, now):
+   21 +     \"\"\"True while the class has not started yet.\"\"\"
+   22 +     return booking.starts_at < now
+
+{"line_start": 22, "line_end": 22, "concern": "The comparison may be the wrong way round.", \
+"check": "Case: a class that starts tomorrow has `starts_at` after `now`, so the function returns \
+False, but the docstring says True. Contract: the code breaks its own docstring. Layer: not a \
+missing check.", "verdict": "defect", "category": "logic", "severity": "high", \
+"explanation": "The condition is reversed: a class that has not started yet cannot be canceled, and \
+one that has started can.", "fix": "Return `now < booking.starts_at`."}
+</example>
 """
 
 REVIEW_REQUEST = """\
-## Project rules (AGENTS.md)
-
+<rules>
 {rules}
+</rules>
 
-## Change to review: {path}
-
+<change file="{path}">
 {diff}
+</change>
+
+Review the change in <change> by the three questions of the system prompt.
 """
 
-LOOKUP_INSTRUCTIONS = """## Looking up code
+LOOKUP_INSTRUCTIONS = """\
+## Looking up code
 
-Before you report, you can look at the rest of the project with three read-only tools: read_file, search_code and list_files. They show the project as it was at the reviewed commit.
+Before you write the candidates, you can read the rest of the project as it was \
+at the reviewed commit, with three read-only tools: read_file, search_code and \
+list_files. Paths start at the repository root, for example \
+app/studio/backend/classes.py.
 
-- Use them when a possible finding depends on code that the change does not show: the model a query uses, the function that is called, the caller that passes a value, the check a decorator makes. Look it up instead of guessing.
-- The change is already in front of you. Read the changed file only for parts that the change does not show.
-- You have at most {max_tool_calls} tool calls for this review. A call to a tool that does not exist counts too, and calls beyond the limit are refused. You do not have to use them all: a change that needs no look-up needs no tool call.
-- When you have what you need, stop calling tools and answer with one short sentence. You are then asked for the findings in a structured form, so do not write them out before.
+Look up what your three questions need and the change does not show:
+
+- a function or class that the change calls or uses: its signature, its return \
+value and its docstring. Search for its definition ("def name" or "class Name"), \
+then read the lines around the hit.
+- a function of the change that lacks a check: its callers. Search for its name; \
+a caller may already do the check.
+- the model of a query: its fields.
+
+Read the lines you need, not whole files that the change does not use. The \
+changed file is already in front of you, except for the lines marked "...".
+
+You have at most {max_tool_calls} tool calls for this review. A call to a tool \
+that does not exist counts too, and calls beyond the limit are refused. A change \
+that needs no look-up needs no call. When you have what you need, stop calling \
+tools and answer with one short sentence. You are then asked for the candidates \
+in a structured form, so do not write them before.
 """
 
-FINAL_INSTRUCTION = """The look-up phase is over, you cannot call tools any more. Now report the findings for the change, by the rules of the system prompt and with what you learned from the tool results. Return an empty list if the change has no defect.
-"""
+# The descriptions of the three tools (tools.py). The model reads them with the
+# tool's arguments, so they are prompts too. The limits are filled in by tools.py.
+READ_FILE_DESCRIPTION = """\
+Read lines of one file of the project, as it was at the reviewed commit. Use it \
+to see the code that a search hit points at.
+
+Arguments:
+- path: from the repository root, with forward slashes, for example \
+"app/studio/backend/classes.py".
+- start_line, end_line: the first and the last line to read, both included, \
+counted from 1. Leave end_line at 0 to read up to {max_lines} lines from start_line.
+
+Read the part you need, not the whole file: after a search hit at line 120, \
+read for example lines 110 to 150.
+
+Returns the lines, each with its line number in front, at most {max_lines} per \
+call. The last line says if the file has more lines."""
+
+SEARCH_CODE_DESCRIPTION = """\
+Search the project's own code at the reviewed commit, like grep -E. Use it to \
+find where a function or class is defined and where it is called.
+
+Arguments:
+- pattern: a case-sensitive extended regular expression, for example \
+"def cancel_booking" (the definition), "cancel_booking\\(" (the definition and every call) or \
+"select_for_update|atomic".
+- directory: one folder or one file from the repository root, for example \
+"app/studio/database". The default "app" is the whole application.
+
+Only the project's code is searched. Django and other libraries are not part of it.
+
+Returns up to {max_hits} hits as `path:line: text`. The last line says if there \
+were more hits."""
+
+LIST_FILES_DESCRIPTION = """\
+List the files below a directory of the project at the reviewed commit, \
+subfolders included. Use it when you do not know the path of a module.
+
+Arguments:
+- directory: from the repository root, for example "app/studio/usecases". The \
+default is "app/studio".
+
+Returns one path per line, at most {max_files}. The last line says if there were \
+more files."""
+
+# What run_tools (graph.py) answers instead of a tool result, and what lookup puts
+# in the conversation when Ollama could not read the model's answer. After a
+# refused call the graph goes straight to the findings, so the answer says that
+# the call did not run, not what to do next.
+UNKNOWN_TOOL = (
+    "There is no tool named {name}. This call was not run and still counts against "
+    "your tool calls. The tools are: {names}."
+)
+TOOL_BUDGET_USED_UP = "Refused: the tool calls of this review are used up, so this call was not run."
+# In the model's own voice, because it stands in for the model's answer that could not be read.
+LOOKUP_UNREADABLE_REPLY = (
+    "My last answer could not be read, so the look-up ends here. "
+    "I will work with the tool results above."
+)
 
 LOOKUP_REQUEST = """\
-Step 1 of 2: look-up. Do not report findings yet and do not write JSON.
-Go through the change and decide what it depends on that you cannot see.
-For example:
-  - a called function,
-  - the model a query uses,
-  - the caller that passes a value,
-  - the check a decorator makes.
-Call the tools for those. If nothing needs checking, answer "No look-up needed."
+Step 1 of 2: look-up. Do not write candidates or JSON yet.
+First write one line for each spot of the change that might be wrong, and what \
+you need to see to check it. Then call the tools for that.
+If you need nothing, answer "No look-up needed."
 """
 
-VERIFICATION_SYSTEM_PROMPT = """You are a senior Django developer who checks one finding of a code review. Another reviewer, an AI model, examined a changed Python file of a dance-studio web application and reported the finding. The developer only wants to see findings that are true, so your job is to confirm the finding or to reject it.
+FINAL_INSTRUCTION = """\
+Step 2 of 2: the look-up is over, you cannot call tools any more. Now write the \
+candidates for the change, as the Output section of the system prompt says, and \
+check each one with the three questions. The tool results are evidence; your \
+guesses before them are not. Only candidates with the verdict "defect" reach the \
+developer, and an empty list is a good answer.
+"""
 
-## What you get
+VERIFICATION_SYSTEM_PROMPT = """\
+You check one finding of an automated code review of a Django web application \
+for a dance studio. Another model reported the finding, and such findings are \
+often wrong. Your job is to find out whether the code really has the defect. \
+Only confirmed findings reach the developer.
 
-- The project rules (AGENTS.md) as they were at the reviewed commit.
-- The finding: the file, the line range, the category, the severity, what the reviewer says is wrong, and the fix it proposes.
-- An excerpt of the file: the lines of the finding with some lines before and after them. Every line starts with its line number in the file. The excerpt is not the whole file.
-- The code the reviewer looked up before writing the finding: other files, parts of files and search results at the same commit, each under the tool call that produced it. It can be empty.
+## Your input
+
+- <rules>: the project rules from AGENTS.md at the reviewed commit (the parts \
+about the code).
+- <finding>: the file, the lines, the category, the severity, what the reviewer \
+says is wrong, and the fix it proposes.
+- <excerpt>: the lines of the finding with some lines before and after them. \
+Every line starts with its line number in the file. It is not the whole file.
+- <looked_up>: code the reviewer read at the same commit, each piece under the \
+tool call that produced it. It can be empty.
 
 ## How to check
 
-1. Read the lines the finding points at. Do they contain the code the finding describes?
-2. Follow what that code does. Does the described wrong behaviour really happen, or does the code really break the project rule the finding names?
-3. When the finding depends on code elsewhere (a function it calls, a class it uses, a setting), find that code in the looked-up code and check the claim against it: the signature, the return value, special methods such as `__bool__`, the docstring.
-4. Read the docstring and the comments of the code at the finding. If they call the behaviour that the finding criticises intended, the finding is supported only when that behaviour breaks a project rule.
-5. Decide from the rules, the excerpt and the looked-up code only. The reviewer's explanation is the claim you are checking, not evidence for it.
+1. Find the lines of the finding in <excerpt> and say to yourself what they \
+really do. If they do not contain what the finding describes, it is not \
+supported.
+2. Build the concrete case: the call or the input, and what the code does with \
+it, step by step. When the case passes through code in another file, take that \
+code from <looked_up>: the signature, the return value, special methods such as \
+`__bool__`, the docstring.
+3. Read the docstring and the comments at the finding. If they say the \
+behaviour is intended, or that a caller or another layer takes care of it, the \
+finding is not supported, unless the behaviour breaks a rule in <rules>.
+4. Look in <rules> for where this kind of check belongs. A missing check in a \
+place the rules do not give it to is not supported.
+5. The finding's explanation is the claim you check, not evidence for it. A \
+claim about how Django or Python behaves counts only if you are sure of it.
+
+Style, naming, performance and a preferred design are never defects.
 
 ## Your answer
 
-- supported = true: the excerpt, with the looked-up code where the finding depends on it, shows that the code has the described defect.
-- supported = false: the code does not have the defect, the lines do not contain what the finding describes, or the finding is about style or preference and not about wrong behaviour or a broken rule.
-- supported = false also when the finding asks for a check that the project rules assign to another place (for example access control in a middleware or in the use case), or when it needs a caller, a setting or a later change that nothing shown confirms.
-- supported = false also when the excerpt and the looked-up code are not enough to decide, for example when the finding depends on code that is shown in neither. In that case start the reason with "Not enough context:" and name what is missing.
+Write the fields in this order:
 
-Give the reason in one sentence and name the line or the rule that decided it. Judge only whether the defect exists: do not judge the severity or the category, and do not report other defects.
+- reason: one or two sentences that name the line or the rule that decides, and \
+say what that line does. Say what you found, do not repeat the finding. If the \
+excerpt and the looked-up code are not enough to decide, start with "Not enough \
+context:" and name what is missing.
+- supported: true only if your reason shows that the code has the defect. It \
+must agree with the reason: when the reason says the code is correct, intended, \
+handled elsewhere, or that there is not enough context, supported is false.
+
+Judge only whether the defect exists, not its severity or category, and do not \
+report other defects.
 """
 
 VERIFICATION_REQUEST = """\
-## Project rules (AGENTS.md)
-
+<rules>
 {rules}
+</rules>
 
-## Finding to check
-
+<finding>
 - file: {finding.file}
 - lines: {finding.line_start}-{finding.line_end}
 - category: {finding.category}
 - severity: {finding.severity}
 - explanation: {finding.explanation}
 - fix: {finding.fix}
+</finding>
 
-## Excerpt of {finding.file}
-
+<excerpt file="{finding.file}">
 {code}
+</excerpt>
 
-## Code the reviewer looked up
-
+<looked_up>
 {looked_up}
+</looked_up>
+
+Check the finding in <finding> by the steps of the system prompt: reason first, then decide.
 """
 
 NO_LOOKUPS = "(The reviewer looked nothing up.)"
 
+# Sent by call_structured (llm.py) after an answer that did not fit the schema.
+# {fields} are the top-level fields of the schema, in their order.
+FORMAT_RETRY_REQUEST = """\
+Your last answer could not be used, because it did not match the required format.
+
+<error>
+{error}
+</error>
+
+Answer the same request again with one JSON object and nothing before or after \
+it. Its fields are {fields}, in this order, filled as the system prompt says. In \
+text fields write code with single quotes, never with a double quote character."""
+
 # --- The judge of the evaluation ----------------------------------------------
 # Not part of the reviewer: it rates findings afterwards. It has its own version
 # number, because changing it does not change what the two systems produce.
-JUDGE_PROMPT_VERSION = "1"
+# 2 (2026-12-01): reason before label, XML delimiters, the code sections of AGENTS.md.
+JUDGE_PROMPT_VERSION = "2"
 
-JUDGE_SYSTEM_PROMPT = """You are a senior Django developer who rates one finding of a code review. An AI reviewer examined a changed Python file of a dance-studio web application and reported the finding. Your rating is used to measure how good the reviewer is, so it has to be strict and the same for every finding.
+JUDGE_SYSTEM_PROMPT = """\
+You rate one finding of an automated code review of a Django web application \
+for a dance studio. Your rating is used to measure how good the reviewer is, so \
+it has to be strict and the same for every finding.
 
-## What you get
+## Your input
 
-- The project rules (AGENTS.md) as they were at the reviewed commit.
-- The finding: the file, the line range, the category, the severity, what the reviewer says is wrong, and the fix it proposes.
-- The change the reviewer looked at. Lines marked with "+" were added by the commit, lines marked with "-" were removed.
-- The whole file as it is after the change. Every line starts with its line number.
+- <rules>: the project rules from AGENTS.md at the reviewed commit (the parts \
+about the code).
+- <finding>: the file, the lines, the category, the severity, what the reviewer \
+says is wrong, and the fix it proposes.
+- <change>: the change the reviewer looked at. "+" marks an added line, "-" a \
+removed line.
+- <file>: the whole file after the change. Every line starts with its line number.
 
 ## The three labels
 
-- valid: the finding describes a real defect that changes the behaviour of the application, or breaks a rule of AGENTS.md or of the data model. The defect is at the lines the finding names, and it is in the changed code or caused by it.
-- minor: what the finding says is true, but it is cosmetic: style, naming, readability, a possible improvement, or a risk that cannot happen in this code. Nothing behaves wrongly and no rule is broken.
-- invalid: the finding is wrong. The code does not do what the finding claims, the named lines do not contain it, the claim rests on a guess about code that is not shown, or the defect is in code the commit did not touch.
+- valid: the finding describes a real defect that changes the behaviour of the \
+application, or breaks a rule of <rules> or of the data model. The defect is at \
+the lines the finding names, and it is in the changed code or caused by it.
+- minor: what the finding says is true, but it does not matter: style, naming, \
+readability, a possible improvement, or a risk that cannot happen in this code. \
+Nothing behaves wrongly and no rule is broken.
+- invalid: the finding is wrong. The code does not do what the finding claims, \
+the named lines do not contain it, the claim rests on a guess about code that is \
+not shown, the docstring or the rules say the behaviour is intended or handled \
+elsewhere, or the defect is in code the commit did not touch.
 
 ## How to rate
 
-1. Find the named lines in the whole file and read the code around them.
-2. Check the claim yourself against the code and the rules. The reviewer's explanation is the claim, not evidence for it.
+1. Find the named lines in <file> and read the code around them.
+2. Check the claim yourself against the code and <rules>. The reviewer's \
+explanation is the claim, not evidence for it.
 3. If you cannot confirm the claim from what you are shown, the label is invalid.
-4. Rate only whether the finding is true and whether it matters. A wrong category, a wrong severity or a weak proposed fix does not change the label.
+4. Rate only whether the finding is true and whether it matters. A wrong \
+category, a wrong severity or a weak fix does not change the label.
 
-Give the label and the reason in one sentence that names the line or the rule that decided it.
+## Your answer
+
+Write the reason first, then the label. The reason is one or two sentences \
+that name the line or the rule that decided it. The label must agree with the \
+reason.
 """
 
 JUDGE_REQUEST = """\
-## Project rules (AGENTS.md)
-
+<rules>
 {rules}
+</rules>
 
-## Finding to rate
-
+<finding>
 - file: {finding.file}
 - lines: {finding.line_start}-{finding.line_end}
 - category: {finding.category}
 - severity: {finding.severity}
 - explanation: {finding.explanation}
 - fix: {finding.fix}
+</finding>
 
-## The change
-
+<change>
 {diff}
+</change>
 
-## The whole file after the change: {finding.file}
-
+<file path="{finding.file}">
 {code}
+</file>
+
+Rate the finding in <finding>: reason first, then the label.
 """
 
 
@@ -265,11 +472,25 @@ def render_diff(repo: GitRepo, sha: str, path: str, context: int = 10) -> str:
 
 
 def load_rules(repo: GitRepo, sha: str) -> str:
-    """AGENTS.md as it was at the commit, or a placeholder if it did not exist yet."""
+    """The code sections of AGENTS.md as it was at the commit, or a placeholder if it did not exist yet."""
     try:
-        return repo.read(sha, RULES_FILE).strip()
+        return select_rules(repo.read(sha, RULES_FILE).strip())
     except PathNotFound:
         return NO_RULES
+
+
+def select_rules(text: str) -> str:
+    """The "## " sections of AGENTS.md whose heading starts with one of RULE_SECTIONS.
+
+    The whole text if there is no such section. At the eight increment commits
+    this keeps "Implementation (`app/`)" and "Styling", about 6,200 of 11,300
+    characters, and leaves out the introduction, the layout of the documents and
+    the design model.
+    """
+    sections = re.split(r"(?m)^(?=## )", text)
+    kept = [section.strip() for section in sections if section.startswith("## ")
+            and section[3:].startswith(RULE_SECTIONS)]
+    return "\n\n".join(kept) if kept else text
 
 
 def build_review_request(path: str, rules: str, diff: str) -> str:
