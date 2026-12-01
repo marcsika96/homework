@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/database/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 52,
+        "line_end": 64,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The function `retrieve_selected_class` calculates `ends_at_time` using `ExpressionWrapper` with `F(",
+        "fix": "Replace the calculation of `ends_at_time` with a simple Python expression evaluated on each row, or use `annotate` with a `Case/When` that avoids mixing `DurationField` output in a filter. For example:\n\n```python\ndef retrieve_selected_class(teacher, start=None, end=None):\n    \"\"\"database.retrieveSelectedClass: Retrieves the upcoming classes taught by the specified teacher...\"\"\"\n    now = timezone.now()\n    classes = (\n        _with_series()\n        .filter(series__teacher=teacher, canceled_at__isnull=True)\n        .exclude(\n            Q(starts_at__lt=now) | \n            Q(starts_at__lte=now - F(\"series__duration_minutes\"))\n        )\n    )\n    if start is not None:\n        classes = classes.filter(starts_at__gte=start)\n    if end is not None:\n        classes = classes.filter(starts_at__lt=end)\n    return list(classes.order_by(\"starts_at\", \"id\"))\n```\n\nThis avoids the incorrect use of `DurationField` in a filter condition, which can lead to wrong results or crashes depending on Django version and database backend."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 19.012,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 6342,
+      "output_tokens": 330
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:05:55+00:00"
+}

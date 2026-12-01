@@ -1,0 +1,92 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/context_processors.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "bc8a1560-3ba9-4886-8e9d-f64efa93b036",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/roles.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7ef85748-b7cd-427c-8cd8-edc83ae0b5ab",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/models",
+          "pattern": "class User.*models.Model"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "06ef202e-7a75-4f9e-bf15-c59242ec2f94",
+        "tool_name": "list_files",
+        "tool_args": {
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6a48002d-636d-4a45-bda2-2521dfd9c499",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "382ed0c8-c19b-443c-8052-33a93d70f922",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "navigation.*request"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dd5e4f36-ebc3-45fd-997d-73a087993d3a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/usecases",
+          "pattern": "SessionRequiredMiddleware"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bdf693bc-a038-4949-a2e3-535ad191e81e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/usecases/access.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2aafec07-d827-42aa-b777-59d0d4704cc5",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app",
+          "pattern": "context_processors.*studio"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 38.223,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 62589,
+      "output_tokens": 624
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:10:35+00:00"
+}

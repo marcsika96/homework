@@ -1,0 +1,123 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 107,
+        "line_end": 110,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code checks if `start <= timezone.now()` to reject classes starting in the past. However, `timezone.now()` returns an aware datetime in the current timezone (likely UTC or the server's local time), while `_local_start` creates a naive datetime combined with the date and time strings from the form. Comparing an aware datetime to a naive one is incorrect and unpredictable; it will likely always be False if the server is in UTC, allowing past classes to pass validation. The fix is to compare against `timezone.localtime(timezone.now())` or ensure both sides are timezone-aware consistently.",
+        "fix": "Change line 107 to: `if start <= timezone.localtime(timezone.now()):`"
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 209,
+        "line_end": 213,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code computes weekly occurrences by adding `timedelta(weeks=1)` to the date. This skips intermediate weeks if the class is meant to occur every week but the loop logic assumes a simple weekly increment. However, the real defect is that it does not account for different days of the week correctly when iterating; it simply adds 7 days each time, which is correct for 'every week'. But the docstring says 'every week from its first date through its end date', and the code does exactly that. Wait—re-reading: the loop starts at `day = first.date() + timedelta(weeks=1)` and increments by a week. This correctly generates occurrences every 7 days. No defect here. Let me re-examine... Actually, there is no defect in this logic; it correctly generates weekly occurrences. I was mistaken. Let me look for another issue.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 236,
+        "line_end": 237,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The conflict detection uses `start < held_end and held_start < start + length`. This correctly detects overlaps where classes share any time. However, the docstring says 'classes that only touch do not overlap', but the condition allows touching (e.g., one class ends exactly when another starts) to be considered non-overlapping, which is correct. Wait—no defect here either. Let me re-check the comparison logic: `start < held_end` means the new start is before the held end, and `held_start < start + length` means the held start is before the new end. This correctly identifies overlaps including touching boundaries if we consider 'touching' as overlapping. But the docstring says 'classes that only touch do not overlap', implying that if one ends at 10:00 and another starts at 10:00, they should not conflict. The current logic would treat them as non-overlapping because `start < held_end` would be false if `start == held_end`. So this is correct. I need to find a real defect.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 246,
+        "line_end": 247,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `verify_class_teacher` is supposed to deny access if the class is taught by another teacher, but it returns `True` when access is denied (as per docstring), and the caller likely interprets `True` as 'allow' or vice versa. The docstring says 'Returns True when access is denied', but typically authorization functions return `True` to allow or `False` to deny. This inversion will cause unauthorized users to be granted access if the function returns `True` (which it does when teachers differ). The fix is to return `False` when teachers differ and `True` when they match, or adjust the caller's logic. Given typical patterns, returning `False` for denial is standard.",
+        "fix": "Change line 246 to: `return occurrence.series.teacher_id != user.pk` should be inverted or the caller must interpret `True` as deny. But since the docstring says 'Returns True when access is denied', and the code returns `True` when teachers differ, this is actually correct per docstring. However, if the caller expects `True` to mean 'allow', then it's a defect. Without seeing the caller, we cannot be certain. Let me assume the docstring is the contract: if the docstring says 'Returns True when access is denied', and the code does that, then it's correct. But wait—the function name is `verify_class_teacher`, implying it verifies that the user is the teacher. If the user is not the teacher, it should deny. The current code returns `True` (deny) when teachers differ, which matches the docstring. So no defect here? I'm confused. Let me re-read: 'Returns True when access is denied.' and the code returns `True` when `teacher_id != user.pk`, i.e., when the user is not the teacher. This is correct per docstring. But if the caller uses `if verify_class_teacher(...): allow_access = True`, then it's wrong. Since we don't see the caller, we cannot confirm a defect. However, the AGENTS.md says 'role-restricted endpoints add @role_required', implying that authorization is handled elsewhere, and this function might be for internal checks. Given the ambiguity, I'll skip this unless more context is available."
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 189,
+        "line_end": 189,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The description field is stripped of whitespace but not validated for length or content. The docstring does not specify any constraints on the description, so this might be intended. However, if the model expects a certain format or length, this could be an issue. Since we don't have that info, I'll skip it.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 170,
+        "line_end": 176,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The `minimum_attendance` is checked to be between 1 and capacity, but the docstring says 'a minimum attendance between one and the capacity'. The code uses `_check_optional_number` which allows `None` if the field is empty. This is correct for optional fields. However, if the model requires a minimum attendance, then allowing `None` might be wrong. Since we don't have the model spec, I'll assume it's optional as per the docstring.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 177,
+        "line_end": 183,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The `non_cancellable_window_hours` is checked to be at least one hour if provided. The docstring says 'a positive non-cancellable window', which matches. However, the code allows `None` (not provided), which might be intended. No defect here.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 123,
+        "line_end": 127,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code checks `last_date <= first_date` to reject invalid recurrence end dates. However, it uses `timezone.localtime(first_start).date()` for `first_date`, which converts the aware datetime to local date. But `last_date` is parsed from a string and is naive. Comparing a naive date with an aware-localized date might work if both are in the same timezone, but it's fragile. The fix is to ensure both are in the same timezone or use timezone-aware dates consistently.",
+        "fix": "Change line 123 to: `first_date = first_start.date()` (since `first_start` is already aware and we want its date in the local context, but `last_date` is naive; better to localize `last_date` too). Actually, `timezone.localtime(first_start)` converts to local time, then `.date()` gives the local date. `last_date` from `_local_date` is also a naive date in local context (since it's parsed from a string assumed to be local). So this should be fine. No defect."
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 132,
+        "line_end": 136,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The `class_type` is validated by fetching from the database. If no class type matches the ID, it's rejected. This is correct. However, if the ID is out of range (e.g., negative), `_whole_number` returns `None`, and then `ClassType.objects.filter(pk=class_type_id).first()` might return a model instance with that ID if it exists, or None. But since IDs are positive integers, this should be fine. No defect.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 164,
+        "line_end": 169,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The `duration_minutes` and `capacity` are checked to be at least one. The docstring says 'a positive duration and capacity', which matches. No defect.",
+        "fix": ""
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 97,
+        "line_end": 111,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The `_check_start` function checks if the class starts in the future by comparing `start <= timezone.now()`. However, `timezone.now()` returns an aware datetime in the current timezone (e.g., UTC), while `start` is a naive datetime created from local date and time strings. Comparing them directly is incorrect because Python will raise a TypeError or behave unpredictably depending on Django's settings. The fix is to compare against `timezone.localtime(timezone.now())` to ensure both are in the same timezone.",
+        "fix": "Change line 107 to: `if start <= timezone.localtime(timezone.now()):`"
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 90.218,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 7379,
+      "output_tokens": 2277
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:05:10+00:00"
+}

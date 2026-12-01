@@ -1,0 +1,42 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/database/notifications.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/notifications.py",
+        "line_start": 20,
+        "line_end": 23,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `retrieve_notification_preferences` returns all `NotificationPreference` objects when called without a user (line 20), but it also attaches push endpoints from the current session's user (lines 21-22). If the request has no valid session or an invalid session, `user` is `None`, so line 20 executes and returns all preferences. This leaks every user's notification settings to any client that can reach this endpoint without authentication. The fix is to ensure that when `user` is `None`, the function still requires a valid session context (e.g., via middleware) or to return an empty list instead of leaking data.",
+        "fix": "Remove lines 21-22 and keep only line 20 returning all preferences, but ensure the endpoint calling this function is protected by `SessionRequiredMiddleware` so that unauthenticated requests never reach this code path. Alternatively, change line 20 to return an empty list when no session exists."
+      },
+      {
+        "file": "app/studio/database/notifications.py",
+        "line_start": 54,
+        "line_end": 57,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `store_push_subscription` uses `update_or_create` to store a push subscription (lines 54-57). The docstring says 'a user may hold one per device' and that storing again leaves the last user's subscription. However, the code does not check whether the current request's user matches the `account` field in the existing record when updating. If an attacker can manipulate the session to impersonate another user (or if the middleware is bypassed), they could overwrite another user's push subscription by providing their own endpoint and keys. The fix is to add a check that ensures the existing record's `account` matches the current `user` before updating, or to use `get_or_create` with a filter on both `endpoint` and `account`.",
+        "fix": "Change lines 54-57 to first retrieve the existing subscription filtered by `endpoint` and `account`, then update only if the account matches. If not, raise an error or ignore the update."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 19.89,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4620,
+      "output_tokens": 508
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:02:44+00:00"
+}

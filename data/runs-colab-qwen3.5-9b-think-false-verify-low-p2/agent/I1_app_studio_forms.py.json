@@ -1,0 +1,122 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 10,
+        "line_end": 12,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The docstring claims 'a malformed email address is reported as invalid credentials like any other wrong entry', but Django's EmailField validates format on submit. When a user enters an invalid email format (e.g., 'not-an-email'), Django raises a ValidationError for the field, not calling invalid_credentials(). This means malformed emails are NOT treated as invalid credentials - they cause a form validation error instead. The docstring is incorrect about this behavior.",
+        "fix": "Remove or correct the claim in lines 10-12 that malformed email addresses are reported as invalid credentials. Either update the docstring to reflect that Django's EmailField validates format separately, or change the field type if the requirement is to treat any non-empty input as a credential attempt."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 10,
+          "line_end": 12,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The docstring claims 'a malformed email address is reported as invalid credentials like any other wrong entry', but Django's EmailField validates format on submit. When a user enters an invalid email format (e.g., 'not-an-email'), Django raises a ValidationError for the field, not calling invalid_credentials(). This means malformed emails are NOT treated as invalid credentials - they cause a form validation error instead. The docstring is incorrect about this behavior.",
+          "fix": "Remove or correct the claim in lines 10-12 that malformed email addresses are reported as invalid credentials. Either update the docstring to reflect that Django's EmailField validates format separately, or change the field type if the requirement is to treat any non-empty input as a credential attempt."
+        },
+        "supported": true,
+        "reason": "The docstring at lines 10-12 claims malformed emails are reported as invalid credentials, but Django's EmailField validates format on submit and raises ValidationError before invalid_credentials() is called, making this claim incorrect per line 14-16."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "f8900fab-afb6-40d2-81c6-2c33eb11eef3",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "invalidCredentials",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cd44a987-ec54-4beb-bbf2-cee93afff863",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c161bb50-e7fb-4b9e-aba9-8a4e2a83892e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "LoginForm|login.*form"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "36c9d687-f4a5-4d31-95dd-0b0cbfbc8000",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/pages.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6e6040f2-579e-4894-9765-663e00953580",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/system",
+          "pattern": "login.*view|def.*login"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "416fa3a4-7533-4692-90a2-3027b1e8b0cc",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/page_views.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "44392338-c389-497c-83c9-2f62c9d8e6d7",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/system",
+          "pattern": "POST.*login|login.*POST"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "20b63737-3b55-486d-a6fd-6cbf465e7436",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/login.html"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 73.484,
+      "llm_calls": 10,
+      "tool_calls": 8,
+      "input_tokens": 65976,
+      "output_tokens": 1466
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:13:42+00:00"
+}

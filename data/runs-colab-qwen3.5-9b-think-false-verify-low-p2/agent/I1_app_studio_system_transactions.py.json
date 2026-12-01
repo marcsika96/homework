@@ -1,0 +1,116 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 143,
+        "line_end": 145,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The function establish_user_session calls get_user_model().objects.get_by_natural_key(email) which internally does self.get(email__iexact=email). If the account doesn't exist (which shouldn't happen if invalid_credentials returned True, but could happen due to a bug in that function or race condition), this raises Account.DoesNotExist exception. The code doesn't catch or handle this exception, causing a 500 error instead of proper authentication failure.",
+        "fix": "Add exception handling around the account lookup to either return an appropriate error response or re-raise with better context."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 143,
+          "line_end": 145,
+          "category": "error-handling",
+          "severity": "high",
+          "explanation": "The function establish_user_session calls get_user_model().objects.get_by_natural_key(email) which internally does self.get(email__iexact=email). If the account doesn't exist (which shouldn't happen if invalid_credentials returned True, but could happen due to a bug in that function or race condition), this raises Account.DoesNotExist exception. The code doesn't catch or handle this exception, causing a 500 error instead of proper authentication failure.",
+          "fix": "Add exception handling around the account lookup to either return an appropriate error response or re-raise with better context."
+        },
+        "supported": true,
+        "reason": "The code at lines 143-145 calls get_user_model().objects.get_by_natural_key(email) without catching Account.DoesNotExist, which would raise an unhandled exception if the account lookup fails despite invalid_credentials returning False (due to a bug or race condition), causing a 500 error instead of proper authentication failure."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "a391856e-0b3d-42e0-ae58-ef700aacb920",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "get_by_natural_key",
+          "directory": "studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6153f3f8-d6c8-46f8-8d8a-d007c2a6767d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def remove_push_subscription",
+          "directory": "studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b6c28b8e-825d-46bf-8f91-9e6055ddff1e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/pages.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d9da29ba-1cb4-49e9-a7d9-76ab96ffb357",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1be29225-a3f2-4d8a-9e4a-f9aeea78e589",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4f9bc953-dab0-48f2-bc8a-0968d3cedf33",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "establish_user_session|invalidate_user_session"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4aadd586-116a-4b6d-abf9-8d1d14d63c30",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/usecases/sign_in.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "30e03327-7c89-42ce-8338-0e0653b7f6d9",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/system",
+          "pattern": "def invalid_credentials"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 108.572,
+      "llm_calls": 7,
+      "tool_calls": 8,
+      "input_tokens": 67919,
+      "output_tokens": 2110
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:15:31+00:00"
+}

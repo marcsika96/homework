@@ -2,13 +2,51 @@
 
 Things that are known and not done, each with the reason. When one is done, move the result to `notes.md` and delete the entry here.
 
+## From 6.3 (dev runs of prompt version 2, finished 2026-11-25)
+
+**Why not done (all entries of this section):** the midterm is on Monday (2026-11-30); I continue that afternoon, in the order of the entries.
+
+State: both systems have all 26 dev units under prompt version 2, no unit failed (agent units of I3 `database/classes.py` to `usecases/add_class.py` ran on 2026-11-25). The runs are stored and committed in `data/runs-colab-qwen3.5-9b-think-false-verify-low-p2/` (housekeeping done on 2026-12-01, see the update of that day in `notes.md`).
+
+First numbers (counted only, no finding checked yet):
+
+| | version 1 | version 2 |
+|---|---|---|
+| Baseline findings | 35 | 44 |
+| Baseline latency median / p95 | 14.6 / 40.7 s | 12.0 / 90.2 s |
+| Agent kept / dropped by the self-check | 11 / 12 | 11 / 14 |
+| Agent latency median / p95 | 89.5 / 397.6 s | 95.7 / 398.5 s |
+
+### Sort the baseline findings of version 2 into groups A to E
+
+- **What:** check the 44 findings against the code, starting with the two units that rose: I3 `backend/classes.py` (3 → 11) and I3 `usecases/add_class.py` (2 → 5). Question: did the "concrete case per finding" rule make the model write more and longer findings? The p95 latency doubled (40.7 → 90.2 s), which points the same way.
+
+### Compare the agent with version 1, unit by unit
+
+- **What:** drafts, kept findings and self-check reasons (`checks`) of all 26 units against version 1. Version 1 has no stored reasons, so only kept/dropped can be compared there; for version 2 count how many drop reasons are correct.
+- **Known case:** unit 20 (I3 `database/classes.py`): the self-check dropped the `DurationField` finding. The second half of the reason ("correctly produces a DateTime result") roughly matches the decision of 2026-11-24; the first half is wrong (it says the file "is not present in the looked-up code", but it is the reviewed file). By the rule of 2026-11-24 the drop is only fine with a correct reason, so this counts as a wrong reason.
+- **Also check:** whether the wasted calls on `app/studio/models.py` (6 of 26 units in version 1) are gone with the `read_file` change of `31d2a99`.
+
+### Decide the prompts of 6.3 and freeze them
+
+- **What:** after the two comparisons above: keep version 2, go back to version 1, or a version 3 that keeps the self-check rules of version 2 and drops the reviewer's "concrete case" rule. Decide whether experiment 3 (look up the callers before reporting a missing check) is needed: it depends on whether group D findings still appear. Then freeze the prompts, add the judge examples (see "The judge prompt has no examples" below), run the judge (notebook section 10) on the frozen dev runs, and only after that the test set.
+
+### The reason of the dropped `DurationField` verdict of `bench_local.py`
+
+- **What:** point 4 of the plan of 2026-11-25: the reason the self-check gave in the `bench_local.py` run of 2026-11-24.
+- **Why not done:** `bench_local-<tag>.jsonl` is not in the Drive export; it may not have been copied to Drive.
+
 ## From Exercise 6.2 (the judge)
 
 ### The judge prompt has no examples
 
 - **What:** the plan asks for one short example per label (`valid`, `minor`, `invalid`) in the judge prompt, taken from the dev units. `JUDGE_SYSTEM_PROMPT` defines the three labels but has no examples.
-- **Why not done:** the examples have to be real findings of the dev units whose label I have checked myself. There is only one real dev finding so far (the `DurationField` one, not yet confirmed by running the code). Invented examples would not be "taken from the dev units", and a wrong example would teach the judge the wrong thing.
-- **If it is done later:** in 6.3, after the dev runs: pick one finding per label, check each by hand, add them to `JUDGE_SYSTEM_PROMPT` and bump `JUDGE_PROMPT_VERSION`.
+- **Why not done:** the examples have to be real findings of the dev units whose label I have checked myself. Invented examples would not be "taken from the dev units", and a wrong example would teach the judge the wrong thing.
+- **State (2026-11-24):**
+  - `minor`: there is a hand-checked example, the `DurationField` finding of dev unit 20 (I3 `database/classes.py`, lines 52-54). The declared type is wrong, but on PostgreSQL the code behaves correctly; the project's test passes (decision of 2026-11-24 in `notes.md`).
+  - `invalid`: there are candidates in the failure groups A to E of the dev runs (sections "Baseline dev run" and "Agent dev run" in `notes.md`). Claude checked them; I still have to check the chosen one myself.
+  - `valid`: the dev set has no known valid defect, so there is no example yet. The commits before I1 are design steps without code, so they are no source either (decision of 2026-11-24 in `notes.md`).
+- **If it is done later:** in 6.3, before the freeze: pick one finding per label, check each by hand, add them to `JUDGE_SYSTEM_PROMPT` and bump `JUDGE_PROMPT_VERSION`. Without a `valid` example the prompt either gets only two examples, or waits until a valid defect is found.
 
 ### The judge has never run against a real model
 

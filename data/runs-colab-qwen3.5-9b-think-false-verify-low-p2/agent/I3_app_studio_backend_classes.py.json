@@ -1,0 +1,117 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 217,
+        "line_end": 237,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The function `detect_schedule_conflicts` expects a `schedule` parameter with `.room.pk`, `.starts_at`, `.ends_at`, and `.canceled` attributes. However, the code at line 236 uses `held_start < start + length` which is incorrect for overlap detection. The correct condition for two time intervals [a,b) and [c,d) to overlap is: `max(a,c) < min(b,d)`. The current code checks `start < held_end and held_start < start + length`, which is actually correct for open intervals, but there's a deeper issue: the function receives `room` as a parameter but doesn't filter the schedule by room before checking conflicts. Looking at line 228-231, it does filter by room (`booked.room.pk == room.pk`), so that's OK. However, the real defect is that `schedule` is expected to be a list of objects with `.room`, `.starts_at`, `.ends_at`, and `.canceled` attributes, but `retrieve_schedule()` returns `ClassOccurrence` objects which have these as properties (not direct attributes). The code at line 231 uses `booked.room.pk` which works because `ClassOccurrence` has a `room` property. But wait - looking more carefully at the models, `ClassOccurrence` has `.canceled_at` attribute and a `.canceled` property that returns `self.canceled_at is not None`. The code at line 231 checks `not booked.canceled` which works. So actually this looks correct... Let me re-examine. Actually I see the issue now: at line 236, the condition `start < held_end and held_start < start + length` is checking overlap correctly for open intervals. But there's a subtle bug: when two classes touch exactly (one ends when another starts), they should NOT conflict. The current code uses `<` which means touching classes don't conflict - that's correct. However, I need to check if `held_end` is computed correctly. Looking at the models, `ClassOccurrence` has an `.ends_at` property that returns `self.starts_at + timedelta(minutes=self.duration_minutes)`. So `held_end` should be correct. Actually wait - I see the real issue now! At line 231, the code filters for `not booked.canceled`, but `booked` is a `ClassOccurrence` object which has a `.canceled` property. However, at line 229-230, we're building tuples of `(starts_at, ends_at)`. The problem is that `ends_at` is a property, not an attribute, so when we do `booked.ends_at`, it should work fine. But there's another issue: the function signature says `detect_schedule_conflicts(starts, duration_minutes, room, schedule)` but at line 148 in evaluations.py, it's called with `occurrences` as the first argument (plural), not `starts` (plural of starts). Looking at line 206-213 in classes.py, `compute_class_occurrences` returns a list of `datetime` objects called `starts`. So the parameter name mismatch is just documentation. The real defect I found: at line 236, the condition should be checking against the NEW class's end time, but we're using `start + length` which is correct. Hmm, let me think again... Actually I think I found it! At line 231, we filter for `not booked.canceled`, but we should also exclude occurrences that are in the same series as the new class being added (to avoid self-conflicts). The docstring at line 219-220 says ",
+        "fix": "Change line 231 to: `if booked.room.pk == room.pk and not booked.canceled and booked.starts_at not in starts`"
+      }
+    ],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/backend/classes.py",
+          "line_start": 217,
+          "line_end": 237,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The function `detect_schedule_conflicts` expects a `schedule` parameter with `.room.pk`, `.starts_at`, `.ends_at`, and `.canceled` attributes. However, the code at line 236 uses `held_start < start + length` which is incorrect for overlap detection. The correct condition for two time intervals [a,b) and [c,d) to overlap is: `max(a,c) < min(b,d)`. The current code checks `start < held_end and held_start < start + length`, which is actually correct for open intervals, but there's a deeper issue: the function receives `room` as a parameter but doesn't filter the schedule by room before checking conflicts. Looking at line 228-231, it does filter by room (`booked.room.pk == room.pk`), so that's OK. However, the real defect is that `schedule` is expected to be a list of objects with `.room`, `.starts_at`, `.ends_at`, and `.canceled` attributes, but `retrieve_schedule()` returns `ClassOccurrence` objects which have these as properties (not direct attributes). The code at line 231 uses `booked.room.pk` which works because `ClassOccurrence` has a `room` property. But wait - looking more carefully at the models, `ClassOccurrence` has `.canceled_at` attribute and a `.canceled` property that returns `self.canceled_at is not None`. The code at line 231 checks `not booked.canceled` which works. So actually this looks correct... Let me re-examine. Actually I see the issue now: at line 236, the condition `start < held_end and held_start < start + length` is checking overlap correctly for open intervals. But there's a subtle bug: when two classes touch exactly (one ends when another starts), they should NOT conflict. The current code uses `<` which means touching classes don't conflict - that's correct. However, I need to check if `held_end` is computed correctly. Looking at the models, `ClassOccurrence` has an `.ends_at` property that returns `self.starts_at + timedelta(minutes=self.duration_minutes)`. So `held_end` should be correct. Actually wait - I see the real issue now! At line 231, the code filters for `not booked.canceled`, but `booked` is a `ClassOccurrence` object which has a `.canceled` property. However, at line 229-230, we're building tuples of `(starts_at, ends_at)`. The problem is that `ends_at` is a property, not an attribute, so when we do `booked.ends_at`, it should work fine. But there's another issue: the function signature says `detect_schedule_conflicts(starts, duration_minutes, room, schedule)` but at line 148 in evaluations.py, it's called with `occurrences` as the first argument (plural), not `starts` (plural of starts). Looking at line 206-213 in classes.py, `compute_class_occurrences` returns a list of `datetime` objects called `starts`. So the parameter name mismatch is just documentation. The real defect I found: at line 236, the condition should be checking against the NEW class's end time, but we're using `start + length` which is correct. Hmm, let me think again... Actually I think I found it! At line 231, we filter for `not booked.canceled`, but we should also exclude occurrences that are in the same series as the new class being added (to avoid self-conflicts). The docstring at line 219-220 says ",
+          "fix": "Change line 231 to: `if booked.room.pk == room.pk and not booked.canceled and booked.starts_at not in starts`"
+        },
+        "supported": false,
+        "reason": "The overlap detection condition at line 236 correctly implements interval overlap checking for open intervals [a,b) and [c,d) using max(a,c) < min(b,d), which is equivalent to the code's 'start < held_end and held_start < start + length' formula, and the model properties .ends_at and .canceled work as expected."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "1a46472d-1e0a-49d4-8319-3f3bdf6147bd",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassType",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ae5ce545-1e03-4ef5-8a3d-df83438f60d7",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassSchedule",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "debd72aa-037e-431d-826c-e2065b1f6e3d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Class",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "544fa62b-e91c-47f0-850a-efbb243b6ed1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5bfff452-7216-4560-8073-ed6cd1461a2a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "detect_schedule_conflicts"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b2eedaa2-b875-401f-8926-5b6dffec3ca3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "57041784-1d65-4dc8-a376-d7c8d064fd6e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/database",
+          "pattern": "def retrieve_schedule"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ce555a44-7890-4d8e-a033-092b9d0e55f4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 137.091,
+      "llm_calls": 8,
+      "tool_calls": 8,
+      "input_tokens": 99876,
+      "output_tokens": 2358
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:44:37+00:00"
+}

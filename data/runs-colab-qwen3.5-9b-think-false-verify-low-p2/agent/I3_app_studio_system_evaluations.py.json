@@ -1,0 +1,73 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/evaluations.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 139,
+        "line_end": 141,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The docstring on lines 128-137 describes the function's purpose and parameters. The added code starts with a new docstring block on line 139 that begins mid-sentence ('Without invalid fields it locks...') and continues to line 141, but this text is not properly attached to any function or class. It appears to be orphaned documentation that was accidentally included in the code. This breaks the code structure and makes the file syntactically incorrect if interpreted as a docstring for a preceding element (though here it's just misplaced text).",
+        "fix": "Remove lines 139-141, which contain orphaned docstring text that does not belong to any function or class."
+      }
+    ],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/evaluations.py",
+          "line_start": 139,
+          "line_end": 141,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The docstring on lines 128-137 describes the function's purpose and parameters. The added code starts with a new docstring block on line 139 that begins mid-sentence ('Without invalid fields it locks...') and continues to line 141, but this text is not properly attached to any function or class. It appears to be orphaned documentation that was accidentally included in the code. This breaks the code structure and makes the file syntactically incorrect if interpreted as a docstring for a preceding element (though here it's just misplaced text).",
+          "fix": "Remove lines 139-141, which contain orphaned docstring text that does not belong to any function or class."
+        },
+        "supported": false,
+        "reason": "The text on lines 139-141 is part of the function's docstring for conflict_or_invalid_data (which starts on line 128), not orphaned documentation; it properly closes with ''' on line 141."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "d5ad4939-7856-4a1e-abac-7ac1b344154d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3c3c56eb-a1f7-4874-be48-8da0011d64a1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7a6de645-fc4b-48df-82ec-bf1c5da074f8",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 201
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 67.575,
+      "llm_calls": 5,
+      "tool_calls": 3,
+      "input_tokens": 53575,
+      "output_tokens": 871
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-25T20:46:36+00:00"
+}

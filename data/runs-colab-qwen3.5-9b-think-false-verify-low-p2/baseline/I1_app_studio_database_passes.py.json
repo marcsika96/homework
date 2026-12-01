@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/database/passes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/passes.py",
+        "line_start": 34,
+        "line_end": 56,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The function `retrieve_active_passes` returns a list of `Pass` objects that have been annotated with counts (`tickets_locked_by_registrations`, `tickets_locked_by_waiting_list`) and then iterated over to populate `class_types` and `class_durations`. However, the annotations use `Count(..., filter=...)` which relies on the existence of the related models (`ticket_locks`, `registration`, `waiting_list_entry`). If these relations are not properly configured in the model (e.g., missing reverse relations or incorrect field names), the query will fail or return incorrect counts. Additionally, the code assumes that `active.purchase.pass_type` is always accessible, which could raise an exception if a pass was deleted but its purchase record remains orphaned. This is a logic defect because the function does not validate the integrity of the data it returns.",
+        "fix": "Add explicit checks for the existence of related objects before accessing them and ensure that the annotations are correctly formed based on the actual model structure."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.885,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4362,
+      "output_tokens": 258
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:01:00+00:00"
+}

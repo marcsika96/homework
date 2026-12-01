@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/pages.py",
+        "line_start": 86,
+        "line_end": 91,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The function `serve_teacher_schedule_page` assumes that `classes` is a list of class occurrences and that `registration_counts` is a dictionary keyed by `occurrence.pk`. However, the function signature does not validate these arguments. If called with incorrect types (e.g., `classes` being None or an empty dict), line 87 will raise an AttributeError when trying to access `occurrence.pk` or KeyError when accessing `registration_counts[occurrence.pk]`. This breaks normal use because the page expects specific data structures that are not guaranteed by the caller.",
+        "fix": "Add validation at the start of `serve_teacher_schedule_page` to ensure `classes` is a list and `registration_counts` is a dict, raising BadRequest if not. Example: if not isinstance(classes, list) or not isinstance(registration_counts, dict): raise BadRequest('Invalid arguments for teacher schedule page.')"
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 14.168,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 5665,
+      "output_tokens": 219
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:05:24+00:00"
+}

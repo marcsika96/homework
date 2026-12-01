@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/responses.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/responses.py",
+        "line_start": 54,
+        "line_end": 55,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code stores `confirmation_kind.value` in the session and then redirects. However, `ConfirmationKind` is a Django `Enum` (or similar choice class) where `.value` is typically an integer or string constant, not the human-readable label. The docstring says it carries 'the message to show about the outcome', implying the user-facing text should be stored. Storing only the enum value means the confirmation will either show a raw number/string instead of the translated label, or worse, if the code later expects the label, it will fail.",
+        "fix": "Store `confirmation_kind.label` (or the translatable string) in the session instead of `confirmation_kind.value`, so that the user sees the correct message after redirect."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 11.839,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4639,
+      "output_tokens": 190
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:05:36+00:00"
+}

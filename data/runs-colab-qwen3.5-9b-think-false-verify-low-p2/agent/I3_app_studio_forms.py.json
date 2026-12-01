@@ -1,0 +1,92 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 98,
+        "line_end": 103,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The `full_clean` method clears `self.cleaned_data = {}`, which is incorrect. Django's `cleaned_data` should contain the validated and cleaned values from the form fields. Clearing it means that any subsequent code trying to access `form.cleaned_data['date']` or other fields will get an empty dict, breaking the logic that depends on these values.",
+        "fix": "Remove the line `self.cleaned_data = {}` from the `full_clean` method."
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 68,
+        "line_end": 72,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The `class_type` field uses a queryset that queries the database directly. This violates the project rule that validation should be handled by backend checks (`dswSystem.conflictOrInvalidData`) and not by form-level queries. Additionally, if the database is locked or under heavy load, this query could fail or cause race conditions during class creation.",
+        "fix": "Remove the queryset from `class_type` field and instead pass a list of valid class types as choices via the backend validation response."
+      },
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 49,
+        "line_end": 53,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The `full_clean` method in both forms manually sets `self._errors` and `self.cleaned_data`, bypassing Django's built-in validation. While this is intentional per the docstring, it doesn't call `super().full_clean()` which could lead to missing default validations (like required fields). This is a logic error because it assumes all validation is done by the backend, but Django forms may still have internal state that needs proper initialization.",
+        "fix": "Call `super().full_clean()` before manually setting errors and cleaned_data, or ensure that all necessary validations are explicitly handled in the overridden method."
+      }
+    ],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 68,
+          "line_end": 72,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The `class_type` field uses a queryset that queries the database directly. This violates the project rule that validation should be handled by backend checks (`dswSystem.conflictOrInvalidData`) and not by form-level queries. Additionally, if the database is locked or under heavy load, this query could fail or cause race conditions during class creation.",
+          "fix": "Remove the queryset from `class_type` field and instead pass a list of valid class types as choices via the backend validation response."
+        },
+        "supported": false,
+        "reason": "The docstring on lines 58-62 explicitly states that validation is handled by dswSystem.conflictOrInvalidData, and using ModelChoiceField with a queryset is standard Django practice for providing valid choices without performing database queries during form submission; the finding misinterprets this pattern as a violation."
+      },
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 98,
+          "line_end": 103,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The `full_clean` method clears `self.cleaned_data = {}`, which is incorrect. Django's `cleaned_data` should contain the validated and cleaned values from the form fields. Clearing it means that any subsequent code trying to access `form.cleaned_data['date']` or other fields will get an empty dict, breaking the logic that depends on these values.",
+          "fix": "Remove the line `self.cleaned_data = {}` from the `full_clean` method."
+        },
+        "supported": true,
+        "reason": "The code at lines 98-103 explicitly sets `self.cleaned_data = {}` in the `full_clean` method, which would clear any validated data and break subsequent access to form field values as described in the finding."
+      },
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 49,
+          "line_end": 53,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The `full_clean` method in both forms manually sets `self._errors` and `self.cleaned_data`, bypassing Django's built-in validation. While this is intentional per the docstring, it doesn't call `super().full_clean()` which could lead to missing default validations (like required fields). This is a logic error because it assumes all validation is done by the backend, but Django forms may still have internal state that needs proper initialization.",
+          "fix": "Call `super().full_clean()` before manually setting errors and cleaned_data, or ensure that all necessary validations are explicitly handled in the overridden method."
+        },
+        "supported": false,
+        "reason": "The finding is unsupported because the code at lines 49-54 does not call `super().full_clean()` but this is intentional per the docstring to avoid re-validating when backend errors are already present, and Django's default validation for required fields is handled by the form field definitions (e.g., `required=True`) which do not require `super().full_clean()` to be called in an overridden method that only populates error state."
+      }
+    ],
+    "trace": [],
+    "stats": {
+      "latency_s": 372.741,
+      "llm_calls": 6,
+      "tool_calls": 0,
+      "input_tokens": 27496,
+      "output_tokens": 10170
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-25T20:45:28+00:00"
+}

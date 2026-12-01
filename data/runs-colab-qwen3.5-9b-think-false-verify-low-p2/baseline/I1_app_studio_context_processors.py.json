@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/context_processors.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/context_processors.py",
+        "line_start": 18,
+        "line_end": 23,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code constructs `HEAD_TEACHER_ITEMS` by taking the first three items of `TEACHER_ITEMS`, then inserting a new item `(",
+        "fix": "Remove the incorrect list construction. Use the full TEACHER_ITEMS list and append the new item instead: HEAD_TEACHER_ITEMS = [*TEACHER_ITEMS, ("
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 5.983,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4033,
+      "output_tokens": 118
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:00:49+00:00"
+}

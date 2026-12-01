@@ -1,0 +1,104 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 72,
+        "line_end": 84,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The function save_notification_preferences accepts daily_notification_time and notification_window as parameters but does not validate them before storing. If invalid values are passed (e.g., a time outside valid range or a window value not in NotificationWindow.choices), the database will raise an IntegrityError due to its check constraint, crashing the application instead of returning a user-friendly error response. The docstring claims 'validated' preferences are stored, but no validation occurs in this function.",
+        "fix": "Add validation of daily_notification_time and notification_window before calling store_notification_preferences, raising a proper error response if they are invalid."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 72,
+          "line_end": 84,
+          "category": "validation",
+          "severity": "medium",
+          "explanation": "The function save_notification_preferences accepts daily_notification_time and notification_window as parameters but does not validate them before storing. If invalid values are passed (e.g., a time outside valid range or a window value not in NotificationWindow.choices), the database will raise an IntegrityError due to its check constraint, crashing the application instead of returning a user-friendly error response. The docstring claims 'validated' preferences are stored, but no validation occurs in this function.",
+          "fix": "Add validation of daily_notification_time and notification_window before calling store_notification_preferences, raising a proper error response if they are invalid."
+        },
+        "supported": true,
+        "reason": "The save_notification_preferences function at lines 72-84 directly passes daily_notification_time and notification_window to store_notification_preferences without any validation, which would cause an IntegrityError if invalid values are provided, as confirmed by the NotificationPreference model's constraints in accounts.py."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "59d56e2b-8495-4516-9d77-92603d7dfb18",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/kinds.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1976b1e6-b334-4150-be14-1add5e13a4e3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/pages.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d7752432-91c2-4faf-9879-cf8364be778b",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/responses.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "11799044-19e8-4ffc-b4df-6749a6c0df6d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "15934db4-afeb-4446-be68-96b57b903580",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fd6b389b-1811-4a43-9e8f-75a7f84e94a2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/__init__.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6b0a4942-df9a-48ea-806e-7300bb89d159",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 398.506,
+      "llm_calls": 6,
+      "tool_calls": 7,
+      "input_tokens": 76901,
+      "output_tokens": 9378
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:40:28+00:00"
+}

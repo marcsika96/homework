@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 49,
+        "line_end": 54,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The `full_clean` method is overridden to bypass Django's built-in validation and instead populate `_errors` directly from backend-provided errors. However, it sets `self.cleaned_data = {}`, which is incorrect because Django expects `cleaned_data` to contain the validated field values (e.g., `daily_notification_time`, `notification_window`) after successful validation. By clearing it, any code that relies on `form.cleaned_data` will receive an empty dict instead of the submitted values, breaking form processing logic.",
+        "fix": "Remove the line `self.cleaned_data = {}`. Instead, call `super().full_clean()` to perform standard Django validation and populate `cleaned_data`, then merge or override with backend errors if needed. Alternatively, keep `self._errors` populated but ensure `cleaned_data` is preserved from the parent class."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 9.291,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4286,
+      "output_tokens": 209
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:02:53+00:00"
+}

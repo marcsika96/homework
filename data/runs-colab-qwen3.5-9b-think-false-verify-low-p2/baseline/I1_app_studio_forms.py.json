@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 10,
+        "line_end": 12,
+        "category": "project-rule",
+        "severity": "low",
+        "explanation": "The docstring claims that malformed email addresses are reported as invalid credentials. However, Django's EmailField validator will reject a malformed email (e.g., 'user@') with a validation error before the form is submitted to the backend. This means the backend `dswSystem.invalidCredentials` will never see a malformed email; it will only see valid emails that are wrong. The docstring describes intended behavior that contradicts Django's default behavior, creating a misleading contract.",
+        "fix": "Update the docstring to reflect that malformed emails are caught by Django's built-in validation and reported as form errors, not as invalid credentials."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.303,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3784,
+      "output_tokens": 179
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:01:07+00:00"
+}

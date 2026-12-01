@@ -1,0 +1,118 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/database/passes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/database/passes.py",
+        "line_start": 52,
+        "line_end": 56,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code at lines 52-56 defeats the prefetch_related optimization by accessing related objects again in a loop. More critically, it accesses `pass_type.class_types.all()` and `pass_type.class_durations.all()` which are already prefetched, but calling `.all()` on ManyToMany relations returns a QuerySet that needs to be evaluated anyway - this is inefficient. The real issue is that the prefetch_related paths are incorrect: `purchase__pass_type__class_types` should work for ManyToMany, but `purchase__pass_type__class_durations` is wrong because `class_durations` is accessed via related_name on PassType, not as a direct field. The correct prefetch path would be `purchase__pass_type__class_durations` which actually works due to the related_name. However, the loop at lines 52-56 is unnecessary and defeats caching.",
+        "fix": "Remove the for-loop at lines 52-56 since prefetch_related already caches the related objects. The code should simply return the passes with their prefetched relations without re-accessing them in a loop."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/database/passes.py",
+          "line_start": 52,
+          "line_end": 56,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The code at lines 52-56 defeats the prefetch_related optimization by accessing related objects again in a loop. More critically, it accesses `pass_type.class_types.all()` and `pass_type.class_durations.all()` which are already prefetched, but calling `.all()` on ManyToMany relations returns a QuerySet that needs to be evaluated anyway - this is inefficient. The real issue is that the prefetch_related paths are incorrect: `purchase__pass_type__class_types` should work for ManyToMany, but `purchase__pass_type__class_durations` is wrong because `class_durations` is accessed via related_name on PassType, not as a direct field. The correct prefetch path would be `purchase__pass_type__class_durations` which actually works due to the related_name. However, the loop at lines 52-56 is unnecessary and defeats caching.",
+          "fix": "Remove the for-loop at lines 52-56 since prefetch_related already caches the related objects. The code should simply return the passes with their prefetched relations without re-accessing them in a loop."
+        },
+        "supported": true,
+        "reason": "Lines 52-56 in app/studio/database/passes.py re-access prefetched ManyToMany and ForeignKey relations via .all() inside a loop, which defeats prefetch_related optimization by forcing new QuerySet evaluations instead of using the cached data."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "03f4ef5c-089f-44a9-ae09-5e15040d22ea",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7bbbe3a4-912f-4c05-b192-f447ee7d8714",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Pass",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "27a3de1d-ea69-4ca8-aabb-4ed41a8e9cc6",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e81ebae9-7941-4541-9c0a-c767c3de7e99",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 201
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6f44f7ee-0198-46a7-a2a7-54c67a0a87fc",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/models",
+          "pattern": "class ClassRegistration|class WaitingListEntry"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "37d91d5b-41cf-4c88-a02c-a71e5e8c5025",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 135,
+          "end_line": 200
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "76511bcf-9796-4ddd-bac0-2ab1cbe31f8d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "retrieve_active_passes"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f8dfd9b4-737a-4fe1-a4f5-74da2ee0dfb8",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/page_views.py"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 114.001,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 82561,
+      "output_tokens": 2209
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:12:29+00:00"
+}

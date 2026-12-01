@@ -1,0 +1,80 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/management/commands/send_test_push.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "db873b56-5a01-49df-a4bc-5861720804a3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/push.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "33a603dd-78dc-4fb0-afb1-3dbafabca4fa",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "af8e57e5-17f5-4e00-9bbc-fdd1e9d8d288",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/kinds.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2c4d4c2f-0340-4dca-bfa5-d68a7768edda",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e321aa07-44b2-4996-85ce-ec27ae7ad7b4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cef9b920-c7b7-460e-b815-10dae12a71d3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/__init__.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8940838f-38c4-4cd8-8410-7620200aa5bc",
+        "tool_name": "submit_findings",
+        "tool_args": {
+          "findings": []
+        },
+        "status": "unknown_tool"
+      }
+    ],
+    "stats": {
+      "latency_s": 51.419,
+      "llm_calls": 5,
+      "tool_calls": 7,
+      "input_tokens": 49102,
+      "output_tokens": 816
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:33:49+00:00"
+}

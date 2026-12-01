@@ -1,0 +1,68 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/messages.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "545abda3-258e-4a47-971d-625efa67d7a6",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/pages.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dd55ccd0-2697-4b5c-9a42-672cd38a4b29",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/forms.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "adf6baaf-5286-444e-8006-36380bab9f55",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/messages.py",
+          "start_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2d988214-0369-4c29-8ffc-6865d26d75cc",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def respond_with_error",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8959f80e-b713-4e5f-b4cf-a0aac47b7ea7",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/responses.py",
+          "start_line": 15,
+          "end_line": 40
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 40.182,
+      "llm_calls": 6,
+      "tool_calls": 5,
+      "input_tokens": 57920,
+      "output_tokens": 452
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-25T20:47:16+00:00"
+}

@@ -1,0 +1,90 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/templatetags/components.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "9c621192-b869-42ed-b0bd-7d4ec6eb1482",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/components/card.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "df932964-fdbe-4a4d-962a-0dc941e05384",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/components/field_input.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b9b70295-54aa-494a-8ace-d46f1b383b15",
+        "tool_name": "list_files",
+        "tool_args": {
+          "directory": "app/studio/templates/studio/components"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b34e8366-a068-4f35-9045-102c113ceba6",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/components/form_field.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c55971b5-2c2e-4cb2-9a97-ad0ed381eb9a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/templates",
+          "pattern": "field_input"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fe4322f7-3295-4f0f-abc7-761b975f73f8",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "field_input"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a21c95b9-0cb7-49a2-b9ba-0f66a5d09127",
+        "tool_name": "list_files",
+        "tool_args": {
+          "directory": "app/studio/tests"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "34b307e5-0ae2-4fdd-8bb4-fcd7faa742c3",
+        "tool_name": "list_files",
+        "tool_args": {
+          "directory": "app"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 48.508,
+      "llm_calls": 8,
+      "tool_calls": 8,
+      "input_tokens": 46627,
+      "output_tokens": 1029
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:16:20+00:00"
+}

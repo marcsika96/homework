@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 68,
+        "line_end": 72,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The `class_type` field uses a `ModelChoiceField` with a queryset of `ClassType.objects`. This allows the form to accept any existing `ClassType` instance from the database. However, based on the docstring and project rules (specifically that backend checks like `dswSystem.conflictOrInvalidData` handle validation), this field should likely be restricted to specific allowed types or validated against business rules before submission. More critically, if `ClassType` has a many-to-many relationship with other models (like teachers or rooms) not shown here, allowing any instance could bypass necessary checks. Without seeing the model definition, we cannot confirm if this is safe, but using a raw queryset in a form field without explicit filtering or validation logic is risky and violates the principle of server-side validation being robust.",
+        "fix": "Change `queryset=ClassType.objects.order_by(\"name\")` to `queryset=ClassType.objects.filter(allowed=True).order_by(\"name\")` (assuming there's an `allowed` flag) or ensure that only valid class types are included in the queryset based on business rules defined in the model. Alternatively, use a simple `ChoiceField` with predefined choices if the set of allowed class types is fixed and known at design time."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 15.675,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4671,
+      "output_tokens": 297
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:06:11+00:00"
+}

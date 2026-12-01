@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/usecases/access.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/usecases/access.py",
+        "line_start": 49,
+        "line_end": 50,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The function `htmx_login_redirect` constructs an `HttpResponse` with the header `HX-Redirect` set to the location returned by `redirect_to_login`. However, `redirect_to_login` returns a redirect response (3xx status code) whose `Location` header is used. The issue is that `response[",
+        "fix": "Replace line 49 with: response[\"HX-Redirect\"] = redirect_to_login(next_page or \"/\", reverse(\"login\")).get(\"Location\")"
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.937,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4570,
+      "output_tokens": 144
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:01:41+00:00"
+}

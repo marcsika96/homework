@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/evaluations.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 139,
+        "line_end": 140,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The docstring for `conflict_or_invalid_data` is broken: lines 139–140 are inside the function body but contain a stray closing triple-quote that ends the docstring prematurely, leaving the rest of the docstring text (lines 141+) outside it. This causes a SyntaxError at import time.",
+        "fix": "Move the closing `\"\"\"` to line 141, after the paragraph starting with 'Without invalid fields...'. Ensure the entire docstring is contiguous and properly closed before the function body starts."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.726,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4849,
+      "output_tokens": 157
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:06:22+00:00"
+}

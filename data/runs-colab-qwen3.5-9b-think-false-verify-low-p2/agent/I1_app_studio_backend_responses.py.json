@@ -1,0 +1,47 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/responses.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "456e3e56-e0e5-41a5-89db-cb84a19d10bc",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/kinds.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "db14cf0f-e936-4f3c-981f-72a084de422b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "respond_with_error|respondWithConfirmation",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "aa9f6f7e-837d-42bb-9035-37ed74530a6a",
+        "tool_name": "functions",
+        "tool_args": {},
+        "status": "unknown_tool"
+      }
+    ],
+    "stats": {
+      "latency_s": 30.776,
+      "llm_calls": 4,
+      "tool_calls": 3,
+      "input_tokens": 25978,
+      "output_tokens": 552
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:09:57+00:00"
+}

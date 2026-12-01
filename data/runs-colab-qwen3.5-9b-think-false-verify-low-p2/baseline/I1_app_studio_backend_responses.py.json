@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/responses.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/responses.py",
+        "line_start": 10,
+        "line_end": 12,
+        "category": "project-rule",
+        "severity": "high",
+        "explanation": "The code hard-codes the status code for `ErrorKind.ACCESS_DENIED` to 403, but the docstring states that form validation failures identify fields and implies a different handling. More critically, AGENTS.md requires that access control checks are handled by `SessionRequiredMiddleware` or `@role_required`, not by returning a generic error response. Returning 403 here bypasses the intended middleware flow and may cause inconsistent behavior if called outside of proper access control contexts.",
+        "fix": "Remove the hard-coded status mapping for `ErrorKind.ACCESS_DENIED` and rely on the default 400 status until specific increments define otherwise, or delegate to the middleware/role decorators as per AGENTS.md."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.112,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4210,
+      "output_tokens": 185
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:00:43+00:00"
+}

@@ -1,0 +1,115 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/usecases/add_class.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/usecases/add_class.py",
+        "line_start": 31,
+        "line_end": 35,
+        "category": "transaction",
+        "severity": "high",
+        "explanation": "The code calls `lock_room_schedule()` inside a transaction but does not pass the room to it. According to `studio/database/classes.py:167-180`, `lock_room_schedule` locks the room record using `select_for_update()`. However, the function is called without arguments (line 32), which means it will lock the default room. The docstring of `conflict_or_invalid_data` (from evaluations.py) says 'Without invalid fields it locks the room's schedule', but the code in `add_class_to_schedule` (transactions.py:73) expects a `room` argument from `checked_details.room`. The defect is that `lock_room_schedule()` is called without passing the room, so it locks the default room instead of the specific room for this class. This breaks the transaction isolation because if two teachers try to create classes in different rooms at the same time, they might both lock the same default room, leading to incorrect conflict detection.",
+        "fix": "Pass the room object to `lock_room_schedule()` by calling `lock_room_schedule(room=room)` where `room` is obtained from the request data or validated earlier. Alternatively, ensure that `conflict_or_invalid_data` returns the correct room object in its result."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/usecases/add_class.py",
+          "line_start": 31,
+          "line_end": 35,
+          "category": "transaction",
+          "severity": "high",
+          "explanation": "The code calls `lock_room_schedule()` inside a transaction but does not pass the room to it. According to `studio/database/classes.py:167-180`, `lock_room_schedule` locks the room record using `select_for_update()`. However, the function is called without arguments (line 32), which means it will lock the default room. The docstring of `conflict_or_invalid_data` (from evaluations.py) says 'Without invalid fields it locks the room's schedule', but the code in `add_class_to_schedule` (transactions.py:73) expects a `room` argument from `checked_details.room`. The defect is that `lock_room_schedule()` is called without passing the room, so it locks the default room instead of the specific room for this class. This breaks the transaction isolation because if two teachers try to create classes in different rooms at the same time, they might both lock the same default room, leading to incorrect conflict detection.",
+          "fix": "Pass the room object to `lock_room_schedule()` by calling `lock_room_schedule(room=room)` where `room` is obtained from the request data or validated earlier. Alternatively, ensure that `conflict_or_invalid_data` returns the correct room object in its result."
+        },
+        "supported": true,
+        "reason": "The code at line 32 calls conflict_or_invalid_data which internally calls lock_room_schedule() without passing a room argument (line 146 in evaluations.py), and lock_room_schedule defaults to locking the studio's single room when no room is provided (lines 178-180 in classes.py), breaking transaction isolation for multi-room scenarios."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "5be3b191-7d80-4644-8f4e-ae477439ecc1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d79fe049-e0a4-4c2f-920a-bdd0087c1cd9",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f8501be1-3f85-4727-9176-51003c9b22e7",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/messages.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dee89afd-2228-4fce-9a47-de7a749a5ac7",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/page_views.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "39975684-a1c1-43b8-96a1-0aa759f9302e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ea7e82b0-f346-4b6c-8b5f-bd6f102e3f7e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/rooms.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c036c705-e81a-44a8-9de0-8e3c1fee6d65",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "lock_room_schedule",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4327494d-edee-4af4-8257-7a4304467c1d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 160,
+          "end_line": 200
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 108.567,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 91879,
+      "output_tokens": 1552
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-25T20:50:09+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/usecases/notification_preferences.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/usecases/notification_preferences.py",
+        "line_start": 43,
+        "line_end": 48,
+        "category": "transaction",
+        "severity": "high",
+        "explanation": "The code wraps the entire notification preference update logic (registering, unregistering, and saving preferences) in a single `transaction.atomic()` block. However, this is incorrect because:\n\n1. **`register_device_for_notifications`** likely creates a new push subscription record in the database.\n2. **`unregister_device_from_notifications`** deletes an existing push subscription record.\n3. **`save_notification_preferences`** updates user preference fields.\n\nIf `register_device_for_notifications` fails partway through (e.g., after creating the subscription but before saving preferences), the transaction will roll back everything, which is correct. However, if `unregister_device_from_notifications` deletes the old subscription and then `register_device_for_notifications` fails to create the new one, the user ends up with no push notifications at all.\n\nThe real issue is that **`submitted_push_subscription(request.POST)`** (line 45) is called inside the transaction block but its result is not used until after the conditional check. More critically, if `register_device_for_notifications` or `unregister_device_from_notifications` raises an exception, the entire atomic block rolls back, which might be too aggressive if these operations are independent.\n\nHowever, the bigger problem is that **`save_notification_preferences`** (line 49) is called regardless of whether a device was registered or unregistered. If the user switches notifications off (`device_notifications_switched_off`), we should not call `save_notification_preferences` at all, because there's no new preference to save—only an unregistration happened.\n\n**Concrete case:**\n- User has push enabled with endpoint `/push/123` and window \"09:00\".\n- User switches notifications off via the browser API (line 46).\n- `unregister_device_from_notifications` deletes the subscription record.\n- Then `save_notification_preferences` is called with `window=None` (since `device_notifications_switched_on` was False).\n- This saves a preference row with `window=None`, which might be correct, but if `save_notification_preferences` also handles the push endpoint field, it might try to save an empty/null value for the endpoint, causing data inconsistency.\n\n**Fix:** Only call `save_notification_preferences` when a new subscription is registered (line 45), not when unregistering. Move the `save_notification_preferences` call inside the `if device_notifications_switched_on(...)` block, or refactor to ensure it's only called when appropriate.",
+        "fix": "Move the `save_notification_preferences` call inside the `if device_notifications_switched_on(...)` block, so it's only executed when a new subscription is registered. Alternatively, if `save_notification_preferences` should always be called (e.g., to update other fields like email notifications), ensure that the logic correctly handles the case where no push subscription exists."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 24.468,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4357,
+      "output_tokens": 640
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:03:40+00:00"
+}

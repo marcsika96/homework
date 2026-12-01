@@ -1,0 +1,42 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/backend/notifications.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/notifications.py",
+        "line_start": 10,
+        "line_end": 12,
+        "category": "project-rule",
+        "severity": "low",
+        "explanation": "The code defines `TIME_FORMATS` with two formats: `\"%H:%M\"` and `\"%H:%M:%S\"`. However, the docstring for `parse_time_of_day` (line 16) says it handles a 'HH:MM' text. The second format `\"%H:%M:%S\"` is unnecessary because standard HTML time inputs (`<input type=\"time\">`) only produce HH:MM values. This creates misleading documentation and potential confusion if someone tries to parse a value with seconds, which they will never receive from the frontend.",
+        "fix": "Remove `\"%H:%M:%S\"` from `TIME_FORMATS` and update the docstring to reflect that it handles 'HH:MM' text only."
+      },
+      {
+        "file": "app/studio/backend/notifications.py",
+        "line_start": 35,
+        "line_end": 36,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The check `data.get(WINDOW_FIELD) not in NotificationWindow.values` is incorrect. `NotificationWindow.values` returns a tuple of the *field names* (e.g., ('today', 'tomorrow')), not the actual values stored in the database. The correct way to validate against allowed choices is to use `NotificationWindow.choices` or check against `NotificationWindow.objects.values_list('window', flat=True)`. This means if a user selects an invalid window, it might slip through validation depending on how `NotificationWindow` is defined (e.g., if it uses `choices` with integer IDs), leading to data integrity issues.",
+        "fix": "Replace the check with `data.get(WINDOW_FIELD) not in [choice[0] for choice in NotificationWindow.choices]` or use a dedicated helper function that validates against the model's actual allowed values."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 20.066,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4102,
+      "output_tokens": 436
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:02:08+00:00"
+}

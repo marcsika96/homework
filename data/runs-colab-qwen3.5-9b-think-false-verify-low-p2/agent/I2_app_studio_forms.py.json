@@ -1,0 +1,122 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 49,
+        "line_end": 54,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The form's full_clean method bypasses Django's normal validation and directly assigns submitted errors from the backend. However, it sets self.cleaned_data = {} which is incorrect - this discards all valid field values that were properly validated by Django before full_clean was called. This breaks the contract of a Django form where cleaned_data should contain the validated and normalized values of all fields.",
+        "fix": "Remove 'self.cleaned_data = {}' from the full_clean method, or only set it to an empty dict if there are validation errors. The correct behavior is to keep Django's cleaned_data as-is when no errors exist, and only populate it with valid values when validation succeeds."
+      }
+    ],
+    "dropped": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 49,
+          "line_end": 54,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The form's full_clean method bypasses Django's normal validation and directly assigns submitted errors from the backend. However, it sets self.cleaned_data = {} which is incorrect - this discards all valid field values that were properly validated by Django before full_clean was called. This breaks the contract of a Django form where cleaned_data should contain the validated and normalized values of all fields.",
+          "fix": "Remove 'self.cleaned_data = {}' from the full_clean method, or only set it to an empty dict if there are validation errors. The correct behavior is to keep Django's cleaned_data as-is when no errors exist, and only populate it with valid values when validation succeeds."
+        },
+        "supported": true,
+        "reason": "The code at lines 49-54 unconditionally sets self.cleaned_data = {} after populating errors from backend checks, which discards all valid field values that Django would normally collect during validation, violating the Django form contract."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "af9e096d-348f-47a4-aab2-64749e2e6742",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class NotificationWindow",
+          "directory": "studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "abfe7049-d44f-4208-afb2-4725a1daa1aa",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py",
+          "start_line": 13,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d2c1f98f-45ea-481b-aeaf-0570a11b569c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "studio/backend",
+          "pattern": "invalidNotificationPreferences"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "60a271ef-a467-47d7-ba39-b8122d8575dc",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "studio/backend",
+          "pattern": "def.*invalidNotificationPreferences"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f08cf06b-89a8-4bae-b59f-dad64c37223c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "studio/system",
+          "pattern": "invalidNotificationPreferences"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0e895507-51b3-47c4-aef4-2de895a0d4e4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 135,
+          "end_line": 200
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3e0658f7-9f7b-4a98-9fa1-7412ad87cc4c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "studio/system",
+          "pattern": "def verify_notification_preferences_data"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c7df4188-7133-4e21-bd09-0c4790a3e064",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "studio/backend",
+          "pattern": "verify_notification_preferences_data"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 72.158,
+      "llm_calls": 10,
+      "tool_calls": 8,
+      "input_tokens": 64297,
+      "output_tokens": 1475
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": 8,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:32:58+00:00"
+}

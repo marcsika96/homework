@@ -1,0 +1,42 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/page_views.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/page_views.py",
+        "line_start": 75,
+        "line_end": 76,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `display_teacher_schedule` calls `retrieve_teaching_schedule(request.user, start, end)` without verifying that the user is a teacher or authorized to view the schedule. According to AGENTS.md, access control is handled by middleware and role decorators (`@role_required(Role.<role>)`). Without such a check, any logged-in user could potentially retrieve teaching schedules, violating the principle of least privilege.",
+        "fix": "Add an authorization check at the beginning of `display_teacher_schedule` using `@role_required(Role.teacher)` or equivalent logic to ensure only teachers can access this view."
+      },
+      {
+        "file": "app/studio/system/page_views.py",
+        "line_start": 97,
+        "line_end": 98,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `display_enrolled_dancer_list` calls `retrieve_enrolled_dancers(occurrence)` and `retrieve_waiting_list(occurrence)` without verifying that the user is the class teacher. The docstring mentions 'that only the class's own teacher gets here is enforced by the use case's ownership check', but no such check exists in the code. This allows any logged-in user to see enrolled dancers for any class, which is a security issue.",
+        "fix": "Add an authorization check at the beginning of `display_enrolled_dancer_list` to verify that the requesting user is the teacher of the given occurrence before retrieving dancer lists."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 14.31,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4728,
+      "output_tokens": 352
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:06:48+00:00"
+}

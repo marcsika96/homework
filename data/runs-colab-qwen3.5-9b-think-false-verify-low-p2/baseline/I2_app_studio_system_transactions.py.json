@@ -1,0 +1,33 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/system/transactions.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 72,
+        "line_end": 84,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function `save_notification_preferences` now accepts `request.user` and calls `store_notification_preferences(request.user, ...)`. However, the code does not verify that `request.user` is authenticated. If a user sends a request without being logged in (e.g., by manipulating cookies or headers), `request.user` will be an anonymous user object, and their notification preferences could be stored under that anonymous identity. This violates the project rule that access control is handled by `SessionRequiredMiddleware` and role-restricted endpoints via `@role_required`, but here the function itself trusts its caller without checking session validity or requiring a logged-in user explicitly.",
+        "fix": "Add an explicit check at the start of `save_notification_preferences` to ensure `request.user.is_authenticated` is True, or restructure the code so that it relies on middleware and decorators as per project rules. For example:\n\n```python\ndef save_notification_preferences(request, daily_notification_time, notification_window):\n    if not request.user.is_authenticated:\n        raise PermissionDenied(\"User must be logged in to save notification preferences.\")\n    store_notification_preferences(request.user, daily_notification_time, notification_window)\n    ..."
+      }
+    ],
+    "dropped": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 12.347,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4721,
+      "output_tokens": 295
+    },
+    "error": null
+  },
+  "prompt_version": "2",
+  "max_tool_calls": null,
+  "code_version": "e8ace37f1b2cdc0d5c6e0f39bd147450115251a2",
+  "timestamp": "2026-11-24T21:03:15+00:00"
+}
