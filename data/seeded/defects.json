@@ -1,0 +1,158 @@
+[
+  {
+    "id": "S1",
+    "base": "I1",
+    "base_commit": "29949a355ce570d03a568b0736639e9508289d47",
+    "path": "app/studio/usecases/access.py",
+    "lines": [62, 62],
+    "kind": "authorization",
+    "defect": "role_required checks the role only for requests other than GET. A user of the wrong role who opens a role-restricted endpoint with GET gets its page or data instead of displayAccessDeniedError, although the docstring says the check applies to every request of the endpoint.",
+    "sources": [
+      "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+      "https://cwe.mitre.org/data/definitions/862.html"
+    ],
+    "edits": [
+      {
+        "find": "            if access_denied(request.user, role):\n",
+        "replace": "            if request.method != \"GET\" and access_denied(request.user, role):\n"
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "base": "I1",
+    "base_commit": "29949a355ce570d03a568b0736639e9508289d47",
+    "path": "app/studio/database/passes.py",
+    "lines": [39, 39],
+    "kind": "time zone",
+    "defect": "The expiry filter compares with date.today(), the date of the server's operating system, instead of timezone.localdate(), the date in the studio's TIME_ZONE (Europe/Budapest). On a server running in UTC, between midnight and 01:00 or 02:00 studio time a pass that expired the day before is still listed as active.",
+    "sources": [
+      "https://docs.djangoproject.com/en/5.2/topics/i18n/timezones/"
+    ],
+    "edits": [
+      {
+        "find": "from django.db.models import Count, Q\n",
+        "replace": "from datetime import date\n\nfrom django.db.models import Count, Q\n"
+      },
+      {
+        "find": "            expires_on__gte=timezone.localdate(),\n",
+        "replace": "            expires_on__gte=date.today(),\n"
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "base": "I1",
+    "base_commit": "29949a355ce570d03a568b0736639e9508289d47",
+    "path": "app/studio/usecases/sign_in.py",
+    "lines": [28, 28],
+    "kind": "open redirect",
+    "defect": "After a successful login the view redirects to the unchecked next parameter of the query string. A link to /login/?next=https://attacker.example sends the user to that site right after they logged in (open redirect), and the docstring says the login redirects to the main view.",
+    "sources": [
+      "https://cwe.mitre.org/data/definitions/601.html",
+      "https://docs.djangoproject.com/en/5.2/ref/utils/#django.utils.http.url_has_allowed_host_and_scheme"
+    ],
+    "edits": [
+      {
+        "find": "    return redirect(\"main\")\n",
+        "replace": "    return redirect(request.GET.get(\"next\") or \"main\")\n"
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "base": "I2",
+    "base_commit": "94725b98448dd0294d327e926b338d03bfc0cefd",
+    "path": "app/studio/backend/push.py",
+    "lines": [66, 67],
+    "kind": "error handling",
+    "defect": "Every refusal with a status of 400 or more removes the subscription, not only the gone answers 404 and 410. A temporary refusal of the push service (429 too many requests, 500, 503) deletes the device's subscription, so it gets no more notifications, although the docstring says a refusal other than gone keeps the subscription.",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc8030",
+      "https://github.com/web-push-libs/pywebpush"
+    ],
+    "edits": [
+      {
+        "find": "            if error.response is not None and error.response.status_code in GONE_STATUSES:\n",
+        "replace": "            if error.response is not None and error.response.status_code >= 400:\n"
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "base": "I2",
+    "base_commit": "94725b98448dd0294d327e926b338d03bfc0cefd",
+    "path": "app/studio/backend/notifications.py",
+    "lines": [25, 36],
+    "kind": "mutable default argument",
+    "defect": "errors is a mutable default argument: the dict is created once, when the function is defined, and every call without errors adds to the same dict. After the first invalid submission its messages stay in it, so every later submission of any user is reported as invalid until the process restarts.",
+    "sources": [
+      "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+    ],
+    "edits": [
+      {
+        "find": "def verify_notification_preferences_data(user, data):\n",
+        "replace": "def verify_notification_preferences_data(user, data, errors={}):\n"
+      },
+      {
+        "find": "    errors = {}\n    if parse_time_of_day",
+        "replace": "    if parse_time_of_day"
+      }
+    ]
+  },
+  {
+    "id": "S6",
+    "base": "I3",
+    "base_commit": "6afea2217454d77bfff2529b3959df956685fc3b",
+    "path": "app/studio/backend/classes.py",
+    "lines": [211, 211],
+    "kind": "off by one",
+    "defect": "The loop stops before the end date. A weekly class whose end date falls on its weekday loses its last occurrence: first date 2027-01-04 and end date 2027-01-25 give three occurrences instead of four, although the docstring says the occurrences run through the end date.",
+    "sources": [
+      "https://cwe.mitre.org/data/definitions/193.html"
+    ],
+    "edits": [
+      {
+        "find": "    while day <= details.last_date:\n",
+        "replace": "    while day < details.last_date:\n"
+      }
+    ]
+  },
+  {
+    "id": "S7",
+    "base": "I3",
+    "base_commit": "6afea2217454d77bfff2529b3959df956685fc3b",
+    "path": "app/studio/usecases/add_class.py",
+    "lines": [31, 36],
+    "kind": "transaction",
+    "defect": "The conflict check and the store run in two transactions. The room lock taken by conflict_or_invalid_data ends with the first one, so two teachers who submit overlapping classes at the same time can both pass the check and both be stored: a double-booked room. The docstring says the check and the store run in one transaction.",
+    "sources": [
+      "https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update",
+      "https://cwe.mitre.org/data/definitions/367.html"
+    ],
+    "edits": [
+      {
+        "find": "    with transaction.atomic():\n        problems = conflict_or_invalid_data(request.POST)\n        if problems:\n            return display_class_details_error(request, problems)\n        return add_class_to_schedule(request, problems)\n",
+        "replace": "    with transaction.atomic():\n        problems = conflict_or_invalid_data(request.POST)\n    if problems:\n        return display_class_details_error(request, problems)\n    with transaction.atomic():\n        return add_class_to_schedule(request, problems)\n"
+      }
+    ]
+  },
+  {
+    "id": "S8",
+    "base": "I3",
+    "base_commit": "6afea2217454d77bfff2529b3959df956685fc3b",
+    "path": "app/studio/database/classes.py",
+    "lines": [58, 58],
+    "kind": "wrong comparison",
+    "defect": "The filter compares the start of the class with now instead of its end. A class that has started and not ended is left out, so it disappears from the teacher's calendar while it is in progress, although the docstring says a class is upcoming until it has ended.",
+    "sources": [
+      "https://cwe.mitre.org/data/definitions/697.html"
+    ],
+    "edits": [
+      {
+        "find": "ends_at_time__gt=timezone.now())",
+        "replace": "starts_at__gt=timezone.now())"
+      }
+    ]
+  }
+]

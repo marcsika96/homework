@@ -47,6 +47,7 @@ The unit-by-unit agent comparison is done for version 3 (2026-12-02, section "Ag
 - **What:** since 2026-12-02 the judge prompt has one `invalid` and one `minor` example from the version 3 dev runs (Decisions in `notes.md`), but no `valid` one; the plan asks for one per label.
 - **Why not done:** the dev set has no known valid defect, the commits before I1 are design steps without code (decision of 2026-11-24), and an invented example would not be "taken from the dev units".
 - **What it may cost:** a judge that never saw a `valid` example may lean towards `minor` or `invalid`. The hand check of the test verdicts measures it; name it in `EVALUATION.md`.
+- **Plan (2026-12-02):** the eight seeded-defect units (`DATA.md`, "Seeded defects") are the source. Run them on Colab (notebook section 9b, about 35 minutes), then Claude lists which findings are at a seeded defect, I label one by hand as `valid`, and it becomes the third example (`JUDGE_PROMPT_VERSION` "4"). Only then the judge, on the dev runs `-p3` and the seeded runs. The seeded runs' numbers (found by the baseline, by the agent's drafts, kept by the self-check) are a dev result of their own.
 
 ### The judge has never run against a real model
 
