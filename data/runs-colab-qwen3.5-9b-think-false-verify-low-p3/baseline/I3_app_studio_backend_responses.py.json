@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/responses.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 54,
+        "line_end": 55,
+        "concern": "The confirmation kind is stored in the session and then a redirect occurs.",
+        "check": "Case: calling respond_with_confirmation with redirect_to=True stores the value and redirects. Contract: the docstring says 'With redirect_to the request is answered with a redirect to that page, which shows the confirmation once (take_flashed_confirmation)'. Layer: this follows the standard pattern of storing data in session before redirecting so it can be read on the next request.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.721,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3962,
+      "output_tokens": 131
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:18+00:00"
+}

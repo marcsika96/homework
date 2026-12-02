@@ -1,0 +1,124 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 49,
+        "line_end": 54,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The full_clean method discards all validation errors and sets cleaned_data to empty dict, which means invalid form submissions will always pass validation. A concrete case: if a user submits an invalid email or time, Django's built-in field validation would catch it, but this code overwrites those errors with an empty ErrorDict.",
+        "fix": "Remove the full_clean method override or implement it properly to preserve Django's validation results while incorporating backend errors."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 49,
+          "line_end": 54,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The full_clean method discards all validation errors and sets cleaned_data to empty dict, which means invalid form submissions will always pass validation. A concrete case: if a user submits an invalid email or time, Django's built-in field validation would catch it, but this code overwrites those errors with an empty ErrorDict.",
+          "fix": "Remove the full_clean method override or implement it properly to preserve Django's validation results while incorporating backend errors."
+        },
+        "supported": true,
+        "reason": "The code at lines 49-54 overrides `full_clean` to replace all validation errors with an empty `ErrorDict` and sets `cleaned_data` to an empty dict. This explicitly discards Django's built-in field validation results (e.g., for the `daily_notification_time` or `notification_window` fields defined above), which matches the finding's claim that invalid submissions will always pass validation because errors are overwritten."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "1e73f350-12a5-49be-af20-219dcca21cfd",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class NotificationWindow",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f83446c6-808a-4851-8f4f-8986301a4178",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py",
+          "start_line": 13,
+          "end_line": 40
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ddb6732d-dbea-49e7-a72d-9a2e3c03adaf",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "dswSystem.invalidNotificationPreferences",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e4c1a5cf-4286-492a-806b-402caa03844c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 135,
+          "end_line": 200
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "834742ad-ed2e-4912-bb82-f6427d7ba5b4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verify_notification_preferences_data",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "764d1a82-849a-41b2-8f79-97d79c7b4552",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_notification_preferences_data",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8c1f3ab2-6743-492c-8662-360ae20d5cb3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/notifications.py",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f0cb3cf5-cbfb-44a9-8f55-5b6cd5c93412",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def full_clean",
+          "directory": "app/studio/forms.py"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 385.023,
+      "llm_calls": 11,
+      "tool_calls": 8,
+      "input_tokens": 64835,
+      "output_tokens": 9141
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:49:28+00:00"
+}

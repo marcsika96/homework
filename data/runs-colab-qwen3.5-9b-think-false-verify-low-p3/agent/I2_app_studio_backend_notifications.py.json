@@ -1,0 +1,133 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/backend/notifications.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/backend/notifications.py",
+        "line_start": 35,
+        "line_end": 35,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "NotificationWindow.values returns a list of tuples (value, label), but the code compares a string value against these tuples. The condition always evaluates to True, causing valid inputs like 'today' to be incorrectly rejected.",
+        "fix": "Replace `data.get(WINDOW_FIELD) not in NotificationWindow.values` with `data.get(WINDOW_FIELD) not in [w.value for w in NotificationWindow]` or use `NotificationWindow.choices` to get the correct values."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/backend/notifications.py",
+          "line_start": 35,
+          "line_end": 35,
+          "category": "validation",
+          "severity": "medium",
+          "explanation": "NotificationWindow.values returns a list of tuples (value, label), but the code compares a string value against these tuples. The condition always evaluates to True, causing valid inputs like 'today' to be incorrectly rejected.",
+          "fix": "Replace `data.get(WINDOW_FIELD) not in NotificationWindow.values` with `data.get(WINDOW_FIELD) not in [w.value for w in NotificationWindow]` or use `NotificationWindow.choices` to get the correct values."
+        },
+        "supported": true,
+        "reason": "The code at line 35 uses `NotificationWindow.values`, which is a standard Django attribute for `models.TextChoices` that returns a list of tuples `(value, label)`. The comparison `data.get(WINDOW_FIELD) not in NotificationWindow.values` checks if the string value (e.g., 'today') is present in this list of tuples. Since a string like 'today' will never equal a tuple like ('today', 'Today'), the condition always evaluates to True, causing valid inputs to be rejected. The finding correctly identifies this logic error and proposes using `NotificationWindow.choices` (which returns a list of `(label, value)` tuples) or extracting just the values, which is the intended fix for Django TextChoices validation."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "15ec54b6-a4cd-4c53-a217-9841dde3ab99",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Role",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bb1acf43-6be2-4bcd-b73c-f0fec8f0ec12",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/notifications.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e68d9422-d91f-478a-9cac-cdec79c005ee",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "NotificationWindow",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "51df9754-8daf-43c6-8e2f-4925c8a19ed7",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/roles.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e227ea54-3e5a-4921-8b88-450e5cfc2d8c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py",
+          "start_line": 13,
+          "end_line": 20
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bf097a2b-1ddc-47c0-9760-a9bc602c52ea",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py",
+          "start_line": 13,
+          "end_line": 20
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6600eba2-2dc8-47e0-b7b6-f62a4b8f8bb2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "TextChoices",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "15ccef8c-d894-4cf8-a6c3-9ee44b731ee3",
+        "tool_name": "write_file",
+        "tool_args": {
+          "path": "/tmp/candidates.json",
+          "content": [
+            {
+              "line_start": 35,
+              "line_end": 35,
+              "concern": "The notification window validation compares a string to tuples from NotificationWindow.values.",
+              "check": "Case: a dancer submits 'today' for the notification window. Contract: none says this is acceptable. Layer: input validation belongs here. The check `data.get(WINDOW_FIELD) not in NotificationWindow.values` compares a string like 'today' against tuples like ('today', 'Today'), so it always returns True and incorrectly shows an error.",
+              "verdict": "defect",
+              "category": "validation",
+              "severity": "medium",
+              "explanation": "NotificationWindow.values returns tuples of (value, label), but the code compares a string value. The check should use NotificationWindow.choices or just compare against the valid values directly.",
+              "fix": "Use `data.get(WINDOW_FIELD) not in [w.value for w in NotificationWindow]` or simply `data.get(WINDOW_FIELD) not in ['today', 'tomorrow']`. Alternatively, use `NotificationWindow.values` is incorrect; should be checking against the actual values."
+            }
+          ]
+        },
+        "status": "unknown_tool"
+      }
+    ],
+    "stats": {
+      "latency_s": 402.121,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 44289,
+      "output_tokens": 9715
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:32:20+00:00"
+}

@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/responses.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 12,
+        "line_end": 12,
+        "concern": "The mapping of error kinds to HTTP status codes assumes ACCESS_DENIED is always 403, but other kinds default to 400 without considering that some might logically require different statuses.",
+        "check": "Case: if a future ErrorKind like VALIDATION_ERROR should return 422 instead of 400, the current code returns 400. Contract: the comment says 'the other kinds answer 400 until their increment says more', implying this is temporary behavior to be fixed later. Layer: status codes are typically defined in settings or a dedicated mapping file, not inline in response logic.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.85,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3554,
+      "output_tokens": 165
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:52:24+00:00"
+}

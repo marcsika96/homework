@@ -1,0 +1,72 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/usecases/sign_in.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "8df0549e-6e48-4137-a5ea-78ec3d44a97d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalid_credentials",
+          "directory": "app/studio/system/evaluations.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cd53379e-e8d3-43dd-ba34-84bd3397a15f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def establish_user_session",
+          "directory": "app/studio/system/transactions.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0393e18d-c715-4ae0-918c-aec28c97a344",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalidate_user_session",
+          "directory": "app/studio/system/transactions.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fcc39729-ce44-43fe-84f6-57fc3a470f1e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 30
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b429940c-ae1f-41ac-b5a5-52381963fbc5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 130,
+          "end_line": 165
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 40.009,
+      "llm_calls": 4,
+      "tool_calls": 5,
+      "input_tokens": 22003,
+      "output_tokens": 745
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:25:38+00:00"
+}

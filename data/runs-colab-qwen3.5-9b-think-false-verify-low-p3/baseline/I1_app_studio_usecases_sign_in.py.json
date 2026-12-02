@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/usecases/sign_in.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 25,
+        "line_end": 26,
+        "concern": "The login logic calls `invalid_credentials` with only the email and password, ignoring any potential session state or CSRF protection.",
+        "check": "Case: A POST request with valid credentials but a missing or invalid CSRF token would pass this check if `invalid_credentials` does not validate it. Contract: The code imports `login_not_required` but does not explicitly handle CSRF; however, Django's default behavior for POST requests is to require CSRF tokens unless disabled. Layer: CSRF protection is typically handled by Django's middleware (`CsrfViewMiddleware`) automatically for POST requests, so explicit handling here might be redundant or incorrect if the function expects raw data.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.094,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3566,
+      "output_tokens": 168
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:53:14+00:00"
+}

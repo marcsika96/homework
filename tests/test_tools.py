@@ -219,6 +219,34 @@ def test_empty_pattern_is_explained(tools, pattern):
     assert tools["search_code"].invoke({"pattern": pattern}).startswith("The search pattern is empty.")
 
 
+def test_search_in_a_module_name_without_py_searches_the_module(tools):
+    # qwen3.5:9b on 2026-12-02: search_code(directory="app/studio/system/evaluations"), meaning evaluations.py.
+    output = tools["search_code"].invoke({"pattern": "def class_list", "directory": "app/studio/views"})
+
+    assert output.splitlines() == [
+        "[app/studio/views is not a directory; searched the module app/studio/views.py]",
+        "app/studio/views.py:6: def class_list(request):",
+    ]
+
+
+def test_search_in_a_module_name_without_py_and_without_app(tools):
+    output = tools["search_code"].invoke({"pattern": "def class_list", "directory": "studio/views"})
+
+    assert output.splitlines() == [
+        "[studio/views is not a directory; searched the module app/studio/views.py]",
+        "app/studio/views.py:6: def class_list(request):",
+    ]
+
+
+def test_search_in_a_module_name_without_matches_still_names_the_module(tools):
+    output = tools["search_code"].invoke({"pattern": "no_such_name", "directory": "app/studio/views"})
+
+    assert output.splitlines() == [
+        "[app/studio/views is not a directory; searched the module app/studio/views.py]",
+        "No matches for 'no_such_name' in app/studio/views.py.",
+    ]
+
+
 def test_search_in_a_missing_directory_is_explained(tools):
     output = tools["search_code"].invoke({"pattern": "models", "directory": "app/nothing"})
 

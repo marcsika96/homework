@@ -1,0 +1,121 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/usecases/notification_preferences.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/usecases/notification_preferences.py",
+        "line_start": 48,
+        "line_end": 48,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "Line 48 accesses request.POST[WINDOW_FIELD] directly without checking if the key exists, which will raise a KeyError for non-dancer users who may not include this field. The code should use request.POST.get() or check if the key exists first.",
+        "fix": "Change line 48 to: `window = request.POST.get(WINDOW_FIELD) if request.user.role == Role.DANCER else None`"
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/usecases/notification_preferences.py",
+          "line_start": 48,
+          "line_end": 48,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "Line 48 accesses request.POST[WINDOW_FIELD] directly without checking if the key exists, which will raise a KeyError for non-dancer users who may not include this field. The code should use request.POST.get() or check if the key exists first.",
+          "fix": "Change line 48 to: `window = request.POST.get(WINDOW_FIELD) if request.user.role == Role.DANCER else None`"
+        },
+        "supported": false,
+        "reason": "The code at line 49 in the excerpt uses a conditional expression `if request.user.role == Role.DANCER else None`, which prevents accessing `request.POST[WINDOW_FIELD]` for non-dancer users (evaluating to `None` instead). Thus, no KeyError is raised for non-dancer users as claimed. Additionally, the line number in the finding (48) does not match the line containing `WINDOW_FIELD` in the excerpt (49), indicating a mismatch."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "22c07caa-7b1b-4af0-8c65-e81ffe4f29b6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalid_notification_preferences",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2f902ed7-934d-45ed-93dc-e594d9589dee",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def device_notifications_switched_on",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6686eb17-2803-4fff-a7ab-086d2e3207e6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def device_notifications_switched_off",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9678fee1-caa8-4251-aaad-cb5eff08bf78",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "WINDOW_FIELD",
+          "directory": "app/studio/backend/notifications"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b6c99301-8dbd-476d-9f8b-c5b12093306e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalid_notification_preferences",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cbc710a6-7df2-4752-8ce2-50f8cb22276e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def device_notifications_switched_on",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5dfb8b9d-b8f7-41a8-9f3e-0f0a01d19928",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def device_notifications_switched_off",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5cfe1d19-cdb5-4062-9b92-ce672fe8d68c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "WINDOW_FIELD",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 290.311,
+      "llm_calls": 4,
+      "tool_calls": 8,
+      "input_tokens": 18397,
+      "output_tokens": 6964
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-02T00:01:20+00:00"
+}

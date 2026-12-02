@@ -1,0 +1,101 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/usecases/add_class.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "6c42b66b-5e20-45dc-bc9a-644037f7b61f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def conflict_or_invalid_data",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c4d8460a-f40e-4c3b-aa45-ecd7469a51c3",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def add_class_to_schedule",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9fc3e131-0d2d-4f3e-8f45-25a4f2ea0a38",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 127,
+          "end_line": 160
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e66c3fd9-839f-462d-943f-fe803d06cff2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 66,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "339491fc-95d6-4944-a3fe-963815b51c3e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_room_schedule",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f0b1d70b-7dac-47da-b728-d0e575b90d63",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "lock_room_schedule",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ed2dabf2-c3f4-4a2a-8c2f-34fc3dfd2b5c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 167,
+          "end_line": 200
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0be483c1-642a-4e81-abb8-5ef79b36fcf2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 127,
+          "end_line": 150
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 49.666,
+      "llm_calls": 7,
+      "tool_calls": 8,
+      "input_tokens": 42713,
+      "output_tokens": 949
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-02T00:34:03+00:00"
+}

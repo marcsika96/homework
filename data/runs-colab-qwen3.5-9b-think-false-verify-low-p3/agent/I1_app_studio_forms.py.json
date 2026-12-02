@@ -1,0 +1,108 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 14,
+        "line_end": 16,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The form defines an EmailField that validates email format, but the login view ignores this validation by extracting the email directly from request.POST. This means malformed emails bypass Django's built-in validation and are only checked by invalid_credentials(), which may not provide proper error messages for format errors.",
+        "fix": "Use `email = form.cleaned_data['email']` in the login view after binding the form with `LoginForm(request.POST)` to leverage Django's built-in EmailField validation."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 14,
+          "line_end": 16,
+          "category": "validation",
+          "severity": "medium",
+          "explanation": "The form defines an EmailField that validates email format, but the login view ignores this validation by extracting the email directly from request.POST. This means malformed emails bypass Django's built-in validation and are only checked by invalid_credentials(), which may not provide proper error messages for format errors.",
+          "fix": "Use `email = form.cleaned_data['email']` in the login view after binding the form with `LoginForm(request.POST)` to leverage Django's built-in EmailField validation."
+        },
+        "supported": false,
+        "reason": "The LoginForm docstring explicitly documents that credential checking is handled by dswSystem.invalidCredentials rather than the form itself, and the login view extracts raw POST data to maintain this intended behavior where malformed emails are reported as invalid credentials."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "2512c2cd-bed2-46ab-b4c1-4525a31aa659",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "LoginForm|invalidCredentials",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "49213889-47af-43a3-8fd3-8edcbdc2b174",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5c8a8aa1-fcff-496c-87f4-a98dd3109864",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/login.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5dece054-2df3-402c-94b4-0b76219701ec",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/usecases/sign_in.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b17bf9e7-be81-4343-a14e-6f5b6d4a1a5c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "authenticate.*email"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "755a18f1-5bc8-4431-87a9-46b2f5707f7f",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/login.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": null,
+        "tool_name": null,
+        "tool_args": {},
+        "status": "unreadable_reply",
+        "error": "XML syntax error on line 4: element <function> closed by </parameter> (status code: -1)"
+      }
+    ],
+    "stats": {
+      "latency_s": 173.969,
+      "llm_calls": 9,
+      "tool_calls": 6,
+      "input_tokens": 45745,
+      "output_tokens": 3498
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:10:49+00:00"
+}

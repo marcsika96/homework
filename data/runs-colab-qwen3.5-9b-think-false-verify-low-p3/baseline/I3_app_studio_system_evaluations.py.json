@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/evaluations.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 139,
+        "line_end": 140,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The function calls `lock_room_schedule()` even when `invalid_fields` is not empty, which contradicts its docstring. This locks the room schedule unnecessarily for invalid input, wasting resources and potentially causing issues if the lock has side effects.",
+        "fix": "Move the call to `lock_room_schedule()` inside the `if not invalid_fields:` block (or restructure the logic so it only runs when data is valid)."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.31,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4172,
+      "output_tokens": 222
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:49+00:00"
+}

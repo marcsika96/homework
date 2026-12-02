@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 49,
+        "line_end": 53,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The full_clean method unconditionally clears cleaned_data and replaces _errors with an empty ErrorDict, preventing any standard Django validation from occurring. This means is_valid() will always return True regardless of input, and cleaned_data will always be empty.",
+        "fix": "Remove the full_clean method entirely or call super().full_clean() before setting submitted_errors if custom error handling is needed."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.531,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3621,
+      "output_tokens": 233
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:54:03+00:00"
+}

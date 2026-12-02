@@ -1,0 +1,110 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/templatetags/components.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/templatetags/components.py",
+        "line_start": 9,
+        "line_end": 12,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The card function is decorated with @register.simple_block_tag but doesn't capture the block content from between {% card %} and {% endcard %}. It instead expects 'content' as a parameter, which breaks the intended block tag usage pattern.",
+        "fix": "Remove @register.simple_block_tag decorator and use @register.inclusion_tag or implement proper block content capture using context['block']."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/templatetags/components.py",
+          "line_start": 9,
+          "line_end": 12,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The card function is decorated with @register.simple_block_tag but doesn't capture the block content from between {% card %} and {% endcard %}. It instead expects 'content' as a parameter, which breaks the intended block tag usage pattern.",
+          "fix": "Remove @register.simple_block_tag decorator and use @register.inclusion_tag or implement proper block content capture using context['block']."
+        },
+        "supported": true,
+        "reason": "The code uses `@register.simple_block_tag` but defines a function with a `content` parameter and returns a rendered string without capturing `{% block %}` content. This is incorrect usage of the decorator; `simple_block_tag` expects a function that captures blocks via `context['block']`, while this implementation behaves like a simple tag or requires an inclusion tag pattern. The finding correctly identifies that the decorator does not match the implementation, and the code fails to capture block content as intended by the decorator's contract."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "420dae42-a064-45cb-b82a-fd946000323e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "card\\.html",
+          "directory": "app/studio/templates/studio/components"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9bb9d044-0ea9-41f5-95ed-05d86a8a5d56",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/components/README.md"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b0c7dd44-b021-4899-a0ec-068e8464d2da",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "simple_block_tag|simple_tag",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "29c93f86-36c8-4c6e-a9ea-19d10b8af985",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "register\\.simple_block_tag",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "024038a8-456c-470d-86bd-bf89525319f6",
+        "tool_name": "list_files",
+        "tool_args": {
+          "directory": "app/studio/templatetags"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "020f9ea1-803d-4a4f-86ca-9cb2cec4cf05",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def.*simple_block_tag|block\\s*=",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "485f8c2d-401e-44b8-a0b0-8de2188ea8e0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "as_widget",
+          "directory": "app"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 421.677,
+      "llm_calls": 11,
+      "tool_calls": 7,
+      "input_tokens": 52973,
+      "output_tokens": 10142
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:18:33+00:00"
+}

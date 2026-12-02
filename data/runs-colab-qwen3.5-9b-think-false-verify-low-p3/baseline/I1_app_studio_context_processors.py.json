@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/context_processors.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/context_processors.py",
+        "line_start": 34,
+        "line_end": 35,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The code accesses `user.role` without first verifying that `user.is_authenticated` is True, which will raise an AttributeError for anonymous users or return incorrect navigation items if the logic is flawed. The fix is to ensure the role is only accessed when the user is authenticated.",
+        "fix": "Change line 34 to: `items = ITEMS_OF.get(user.role, []) if user.is_authenticated else []`"
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 9.866,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3377,
+      "output_tokens": 217
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:52:34+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 107,
+        "line_end": 109,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code compares `start` (which is made aware in the studio's local time zone) with `timezone.now()` (which is aware in the server's default time zone). If these time zones differ, the comparison will be incorrect. For example, if the server is in UTC and the studio is in Europe/Budapest, a class starting tomorrow in Budapest might appear to be in the past when compared against `timezone.now()`, incorrectly rejecting valid future classes.",
+        "fix": "Compare `start` with `timezone.localtime(timezone.now())` instead of `timezone.now()` to ensure both datetimes are in the same time zone (the studio's local time)."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 17.602,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 6702,
+      "output_tokens": 325
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:03+00:00"
+}

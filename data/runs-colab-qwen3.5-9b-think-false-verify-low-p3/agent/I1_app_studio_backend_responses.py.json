@@ -1,0 +1,68 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/responses.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "24643f6b-fe27-4704-b48b-3d5ca3437b3a",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/kinds.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "94963321-8511-4ab5-8d99-863427da02da",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "respond_with_error\\(",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "07ee4734-e0c1-4427-b8d2-f74783ab45a0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/messages.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3ad89ea9-b481-40c9-92b9-1a1f28427eb3",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "respond_with_error\\(request",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9ac7dc62-7a22-4778-9e05-ad9d432ae7aa",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "INVALID_CREDENTIALS.*401|403|400",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 63.393,
+      "llm_calls": 7,
+      "tool_calls": 5,
+      "input_tokens": 51698,
+      "output_tokens": 1226
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:03:58+00:00"
+}

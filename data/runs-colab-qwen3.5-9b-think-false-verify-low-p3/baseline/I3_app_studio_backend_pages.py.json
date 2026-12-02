@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 86,
+        "line_end": 91,
+        "concern": "The function `serve_teacher_schedule_page` uses `requested_range` and `take_flashed_confirmation` which are imported from `.responses`, but these modules are not shown in the change.",
+        "check": "Case: if `requested_range` or `take_flashed_confirmation` do not exist, the code crashes. Contract: the imports are present at line 19. Layer: standard Django patterns. Verdict: not a defect.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.026,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4988,
+      "output_tokens": 127
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:11+00:00"
+}

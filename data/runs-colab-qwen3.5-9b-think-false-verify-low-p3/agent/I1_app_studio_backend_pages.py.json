@@ -1,0 +1,100 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/pages.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "80535cf8-e758-44b0-b9cb-6806cebda4c0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class LoginForm",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "750f1282-2376-4e42-929d-84ee9e4251ea",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Role",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8ef20af8-82be-4ab3-aacf-dc6b561eeea6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "occurrence\\.starts_at",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2151cf79-f4d2-4336-9f0c-4c310c902cd0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/forms.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "50de7307-565e-4830-ac02-6c08cbd11973",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/roles.py",
+          "start_line": 1,
+          "end_line": 30
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fde045b9-f72c-44e8-bd48-5d002bc4a0df",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class.*Registration",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "91648df8-9e01-46c6-aba2-2bbf6ed6ae63",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 135,
+          "end_line": 160
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "aacb7faa-f0f4-4a8a-8122-ed128ff244e0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassOccurrence",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 46.299,
+      "llm_calls": 5,
+      "tool_calls": 8,
+      "input_tokens": 28199,
+      "output_tokens": 804
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:02:55+00:00"
+}

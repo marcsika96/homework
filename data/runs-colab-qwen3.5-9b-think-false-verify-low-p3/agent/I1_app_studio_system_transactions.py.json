@@ -1,0 +1,73 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "fb5578c2-033a-4c68-848e-5bd80667c5fe",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "get_by_natural_key",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "23069fd2-62b9-4b4a-9cde-8dbb816eb3c8",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/accounts.py",
+          "start_line": 15,
+          "end_line": 25
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1f4c4187-2092-403e-9ad0-6ede53b7ba8c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "remove_push_subscription",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "77aef621-b8ca-425b-a4a0-2ea869c4158d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py",
+          "start_line": 35,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f73adf18-c9eb-4eb5-822d-ec5ad4c4e14d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py",
+          "start_line": 48,
+          "end_line": 63
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 41.688,
+      "llm_calls": 7,
+      "tool_calls": 5,
+      "input_tokens": 40668,
+      "output_tokens": 783
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:11:31+00:00"
+}

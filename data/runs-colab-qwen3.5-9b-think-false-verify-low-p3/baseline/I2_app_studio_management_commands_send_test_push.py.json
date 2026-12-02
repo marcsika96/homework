@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/management/commands/send_test_push.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 20,
+        "line_end": 27,
+        "concern": "The command retrieves a user by email, then calls `retrieve_push_subscriptions` with a list containing that single user object.",
+        "check": "Case: if `retrieve_push_subscriptions` expects a list of account IDs or primary keys instead of model instances, it would crash or return wrong data. Contract: no docstring is visible in the snippet to confirm the expected type. Layer: the function lives in `studio.database.notifications`, which likely handles database queries; passing model instances directly might be fine but could also violate an internal contract if the function builds SQL with IDs.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.764,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3300,
+      "output_tokens": 154
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:54:10+00:00"
+}

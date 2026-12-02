@@ -1,0 +1,82 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "f3bcac0d-2b25-42d3-9a8b-959c48d9a0c6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassType",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "493d329f-fb45-4b87-a64b-0c781269d3ed",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "dswSystem\\.conflictOrInvalidData",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0a208cf4-108c-4aed-aeb2-f9a9170cfd51",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "dswSystem\\.invalidCredentials",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6b118270-f6ab-4b97-a42d-375ac962af46",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bd3cec48-715e-4d50-bf35-83a18a5f818d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "07e584e1-3917-4e2c-be9a-835191c5ef41",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 1,
+          "end_line": 100
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 54.469,
+      "llm_calls": 5,
+      "tool_calls": 6,
+      "input_tokens": 36501,
+      "output_tokens": 951
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-02T00:29:18+00:00"
+}

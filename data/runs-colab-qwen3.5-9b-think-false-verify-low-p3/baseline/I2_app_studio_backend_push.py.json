@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I2:app/studio/backend/push.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/push.py",
+        "line_start": 62,
+        "line_end": 63,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The code assumes `settings.VAPID_PRIVATE_KEY` and `settings.VAPID_SUBJECT` are always valid, but if they are missing or empty (e.g., in a misconfigured environment), the `webpush` call will fail with an error that is not handled. This can cause push notifications to fail silently or crash the request.",
+        "fix": "Add checks for `settings.VAPID_PRIVATE_KEY` and `settings.VAPID_SUBJECT` before using them, and handle cases where they are missing or invalid."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 12.134,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4176,
+      "output_tokens": 256
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:53:46+00:00"
+}

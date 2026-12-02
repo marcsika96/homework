@@ -1,0 +1,143 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/system/evaluations.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 116,
+        "line_end": 117,
+        "concern": "The function calls retrieve_selected_class which raises 404 for non-existent classes, but the caller may not handle this error.",
+        "check": "Case: if occurrence is stale or invalid, retrieve_selected_class raises Http404. Contract: the docstring says a class that does not exist answers 404, so this is intended. Layer: access control should handle errors from helper functions. Verdict: not a defect.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 139,
+        "line_end": 149,
+        "concern": "The function calls lock_room_schedule without passing the room parameter, which may cause issues if the room is needed for conflict detection.",
+        "check": "Case: lock_room_schedule() is called with no arguments, but it accepts an optional room parameter. Contract: the docstring says 'Without a room the studio's single room is locked', so calling without args is valid. Layer: the function handles missing room internally. Verdict: not a defect.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "03bf7bf4-1130-4686-8daf-c7773dac178b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_selected_class",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d97a97a5-957b-40cf-b9d2-1dffa0a2be25",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_class_teacher",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c604edf2-e236-4a1a-8ea9-258490e3cf0d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_room_schedule",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8e0c6760-00b6-4d21-913e-f893a55b15aa",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_class_data",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0b365f4c-6adb-46a2-9d04-f12aeda837a6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def detect_schedule_conflicts",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fbb592fd-8a98-47d4-95ea-cc56246d291a",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 67,
+          "end_line": 90
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d22937b8-d858-4ffa-90df-419224832e67",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 240,
+          "end_line": 265
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5f5449d6-7eb0-499b-b754-2e7d5e144630",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 167,
+          "end_line": 190
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "40838181-eee6-4122-baf0-4cdb0b789e1d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 151,
+          "end_line": 175
+        },
+        "status": "budget_exceeded"
+      },
+      {
+        "tool_call_id": "16350e19-1527-4dbc-bb07-0886641caae0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 217,
+          "end_line": 240
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 46.845,
+      "llm_calls": 3,
+      "tool_calls": 8,
+      "input_tokens": 17789,
+      "output_tokens": 933
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-02T00:30:05+00:00"
+}

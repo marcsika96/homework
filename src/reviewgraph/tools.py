@@ -124,6 +124,21 @@ def make_tools(repo: GitRepo, sha: str) -> list:
             )
         return "\n".join(numbered)
 
+    def as_module(directory: str, note: str) -> tuple[str, str]:
+        """The module x.py for a directory x that does not exist, with a note; otherwise unchanged.
+
+        On 2026-12-02 (dev runs of prompt version 3) qwen3.5:9b searched in
+        app/studio/system/evaluations, meaning the module evaluations.py, got
+        "No such directory" and repeated its searches: 4 of 8 calls. read_file
+        answers the opposite mistake (x.py for a package x) in read_lines.
+        """
+        if repo.ls(sha, directory):
+            return directory, note
+        module, _ = under_app(directory + ".py")
+        if not repo.ls(sha, module):
+            return directory, note
+        return module, f"[{directory} is not a directory; searched the module {module}]\n"
+
     @tool(description=SEARCH_CODE_DESCRIPTION.format(max_hits=MAX_HITS))
     def search_code(pattern: str, directory: str = "app") -> str:
         """git grep -E at the commit, as `path:line: text` hits, or a sentence that says why not."""
@@ -131,6 +146,7 @@ def make_tools(repo: GitRepo, sha: str) -> list:
             if not pattern.strip():
                 return "The search pattern is empty. Pass a word or a regular expression."
             directory, note = under_app(clean_path(directory))
+            directory, note = as_module(directory, note)
             hits = []
             for hit in repo.grep(sha, pattern, directory):
                 path, line_number, text = hit.split(":", 2)

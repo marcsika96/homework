@@ -1,0 +1,24 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/templatetags/components.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 0.8,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3109,
+      "output_tokens": 6
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:53:00+00:00"
+}

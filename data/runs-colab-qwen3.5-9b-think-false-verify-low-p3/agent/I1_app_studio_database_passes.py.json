@@ -1,0 +1,125 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/database/passes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/database/passes.py",
+        "line_start": 52,
+        "line_end": 56,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code assigns a list of just duration_minutes integers to active.class_durations, but active.class_types gets full model objects. This inconsistency means the template or any consumer expecting proper PassTypeClassDuration objects will receive plain integers instead.",
+        "fix": "Change line 55 to: `active.class_durations = sorted(pass_type.class_durations.all(), key=lambda d: d.duration_minutes)`"
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/database/passes.py",
+          "line_start": 52,
+          "line_end": 56,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The code assigns a list of just duration_minutes integers to active.class_durations, but active.class_types gets full model objects. This inconsistency means the template or any consumer expecting proper PassTypeClassDuration objects will receive plain integers instead.",
+          "fix": "Change line 55 to: `active.class_durations = sorted(pass_type.class_durations.all(), key=lambda d: d.duration_minutes)`"
+        },
+        "supported": true,
+        "reason": "The code uses prefetch_related to load class_durations as model objects (line 49), but line 55 discards these objects by extracting only duration_minutes integers, creating an inconsistency with class_types which retains full model objects. This defeats the purpose of prefetching and breaks expected behavior if templates or consumers need other fields from the PassTypeClassDuration objects."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "606b3ac3-617d-4f40-8ccc-71c2b7bae2cc",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Pass",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a770b1bc-1602-486e-873f-992bb3d10c39",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 136,
+          "end_line": 220
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6c0a0549-b0eb-4fd9-ab8b-4e373fb3e111",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 25,
+          "end_line": 135
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fbf64677-83d1-4f74-b8ad-ecaac11a436c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "retrieve_active_passes"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d93daa56-92da-4300-ab15-f9a4fa7f9056",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/page_views.py",
+          "start_line": 1,
+          "end_line": 40
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b6b0f235-9655-49a0-bd46-fca84790a70f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/backend",
+          "pattern": "def serve_main_page"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dc7237c5-4ddb-460e-b249-ad591a31ae0d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/pages.py",
+          "start_line": 25,
+          "end_line": 80
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2dc3ef82-2b96-4aaf-ab08-e4527b588a5f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/templates",
+          "pattern": "main\\.html"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 198.817,
+      "llm_calls": 10,
+      "tool_calls": 8,
+      "input_tokens": 77401,
+      "output_tokens": 4322
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:07:55+00:00"
+}

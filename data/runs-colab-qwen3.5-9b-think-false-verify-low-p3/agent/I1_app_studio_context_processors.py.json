@@ -1,0 +1,95 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/context_processors.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "2b738cec-f43c-4992-981f-f118a5fdb908",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Role|Role = |Role\\.",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "58651649-a81d-4a05-aea3-5da529bd1dfc",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/roles.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "14ce5a3d-f120-44fd-9ec1-c15bd759c979",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "context_processors",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d824535e-2f8d-4367-9759-2aa9a8339d53",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "{% load navigation %}|{% load locale %}|{{ nav_items }}|{{ first_day_of_week }}",
+          "directory": "app/studio/templates"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7cdb3861-1cde-4334-b729-43721358053d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "nav_items|first_day_of_week",
+          "directory": "app/studio/templates"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c44f82f3-c0c3-416a-a391-569ef1411405",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/base.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3d6c28bc-5f7a-47e6-ba65-a3fc873a34d0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/components/navigation.html"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "73466c37-29c9-4bc6-81ba-98563ff87c5f",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/dsw/settings.py",
+          "start_line": 75,
+          "end_line": 85
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 38.011,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 49326,
+      "output_tokens": 694
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T23:04:36+00:00"
+}

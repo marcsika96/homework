@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/database/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 52,
+        "line_end": 54,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The `output_field=DurationField()` is wrong because `ends_at` represents a point in time (datetime), not a duration. It should be `DateTimeField`. Using `DurationField` will cause the database query to fail when comparing against `timezone.now()`, which is a datetime.",
+        "fix": "Change `output_field=DurationField()` to `output_field=models.DateTimeField()` and import `models` from `django.db.models`."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 12.537,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 5665,
+      "output_tokens": 228
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:31+00:00"
+}

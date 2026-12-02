@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/pages.py",
+        "line_start": 32,
+        "line_end": 38,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function exposes registration data filtered only by time, not by user ownership. If the `profile` object is not validated to belong to the current session user (or if it's passed from an untrusted source), unauthorized users could see other dancers' upcoming classes.",
+        "fix": "Add a check that `profile` belongs to the current authenticated user before using its data, or ensure `profile` is only populated by authorized views that already validated ownership."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 14.668,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3573,
+      "output_tokens": 277
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:52:16+00:00"
+}

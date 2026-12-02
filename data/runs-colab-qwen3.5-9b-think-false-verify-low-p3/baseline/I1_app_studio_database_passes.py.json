@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I1:app/studio/database/passes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/passes.py",
+        "line_start": 34,
+        "line_end": 56,
+        "category": "authorization",
+        "severity": "high",
+        "explanation": "The function exposes sensitive data (other users' passes) without checking if the caller is authenticated or authorized to see them. The project rules mandate that views not marked `login_not_required` must use `SessionRequiredMiddleware`, and role-restricted endpoints need `@role_required`.",
+        "fix": "Add a check at the start of the function to ensure the user is authenticated and has permission to view passes, raising an appropriate error or redirecting if not."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.909,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3706,
+      "output_tokens": 234
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:52:45+00:00"
+}

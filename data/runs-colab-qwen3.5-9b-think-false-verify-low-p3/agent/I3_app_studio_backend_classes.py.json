@@ -1,0 +1,133 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/backend/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 240,
+        "line_end": 246,
+        "concern": "The function returns True when teacher IDs don't match, but the docstring says 'Returns True when access is denied' which contradicts typical naming conventions and could cause confusion.",
+        "check": "Case: if user.pk != occurrence.series.teacher_id, the function returns True. Contract: the docstring explicitly states 'Returns True when access is denied', so this matches the documented behavior. Layer: the function is used in evaluations.py line 117 where it's returned directly, suggesting callers expect this boolean meaning.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 228,
+        "line_end": 236,
+        "concern": "The overlap detection uses booked.ends_at which is a property that computes starts_at + duration, but the held list comprehension accesses it directly without verifying the property exists on all objects.",
+        "check": "Case: if schedule contains ClassOccurrence objects, they have the ends_at property defined in the model. Contract: no docstring or comment specifies alternative behavior. Layer: the model defines this property, so it's available on all ClassOccurrence instances.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 170,
+        "line_end": 176,
+        "concern": "The minimum_attendance validation allows None values but the model constraint requires minimum_attendance to be either null or >= 1.",
+        "check": "Case: if minimum_attendance is provided as '5' and capacity is '10', it returns 5 which is valid. Contract: no docstring specifies behavior for None. Layer: the model has a CheckConstraint that allows null or >= 1, so None is acceptable.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "8818667d-2f80-4338-be2c-761eb725176d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Class",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7ec2b97e-ee73-4bf0-a755-4e8da6e14e89",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ce2fe999-142e-4736-9f7c-f1299cd3caba",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "detect_schedule_conflicts|schedule.*occurrences",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5aa17c1a-e86e-49ac-994f-ab77715bfd44",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 140,
+          "end_line": 160
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b56ac078-00ae-4421-96bf-d10be0a08f53",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_schedule",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a725b7c4-1899-4b66-89dc-92d324149708",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 30,
+          "end_line": 60
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a2e33739-4670-4998-99cc-a5eb0c116c8e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 1,
+          "end_line": 35
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6d59622c-fa0f-4752-b484-19b26541a5ae",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verify_class_teacher\\(",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 93.546,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 96929,
+      "output_tokens": 1691
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-02T00:02:53+00:00"
+}

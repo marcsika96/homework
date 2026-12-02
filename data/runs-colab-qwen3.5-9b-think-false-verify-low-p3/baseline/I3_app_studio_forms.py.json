@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I3:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 68,
+        "line_end": 72,
+        "concern": "The ModelChoiceField uses a queryset that is evaluated immediately at class definition time.",
+        "check": "Case: If ClassType objects are added to the database after this module loads, they will not appear in the dropdown. Contract: The docstring says 'It only renders the fields' and implies backend checks handle logic, but it does not explicitly state that the field must be dynamic. Layer: Django forms evaluate querysets at definition unless using a callable or .all() with deferred evaluation patterns; however, the immediate evaluation is standard behavior for ModelChoiceField.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.518,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3994,
+      "output_tokens": 151
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "f08fd4e470e04ff75213b032e080c021fa600537",
+  "timestamp": "2026-12-01T22:55:38+00:00"
+}
