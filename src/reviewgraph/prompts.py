@@ -368,7 +368,7 @@ text fields write code with single quotes, never with a double quote character."
 # Not part of the reviewer: it rates findings afterwards. It has its own version
 # number, because changing it does not change what the two systems produce.
 # 2 (2026-12-01): reason before label, XML delimiters, the code sections of AGENTS.md.
-JUDGE_PROMPT_VERSION = "2"
+JUDGE_PROMPT_VERSION = "3"
 
 JUDGE_SYSTEM_PROMPT = """\
 You rate one finding of an automated code review of a Django web application \
@@ -406,6 +406,72 @@ explanation is the claim, not evidence for it.
 3. If you cannot confirm the claim from what you are shown, the label is invalid.
 4. Rate only whether the finding is true and whether it matters. A wrong \
 category, a wrong severity or a weak fix does not change the label.
+
+## Examples
+
+Two findings from other commits of this project, rated by hand. Each shows the \
+finding, the lines of <file> that decide it, and the answer. The second one has \
+a true core, while the consequence it claims does not happen.
+
+<example>
+<finding>
+- file: app/studio/forms.py
+- lines: 49-54
+- explanation: The full_clean method discards all validation errors and sets \
+cleaned_data to empty dict, which means invalid form submissions will always \
+pass validation. A concrete case: if a user submits an invalid email or time, \
+Django's built-in field validation would catch it, but this code overwrites \
+those errors with an empty ErrorDict.
+</finding>
+<file path="app/studio/forms.py">
+   25   class NotificationPreferencesForm(forms.Form):
+   26       \"\"\"The form of the notification preferences page (frontend.renderNotificationPreferencesForm).
+   27
+   28       It only renders the fields. The preferences are checked by dswSystem.invalidNotificationPreferences,
+   29       whose errors the form shows next to their fields; a teacher's form has no notification window.
+   30       \"\"\"
+[...]
+   49       def full_clean(self):
+   50           \"\"\"Takes the errors from the backend's check instead of validating again.\"\"\"
+   51           self._errors = ErrorDict()
+   52           for name, messages in self.submitted_errors.items():
+   53               self._errors[name] = self.error_class(messages)
+   54           self.cleaned_data = {}
+</file>
+- reason: The class docstring (lines 28-29) says the form only renders and \
+dswSystem.invalidNotificationPreferences checks the preferences, and line 50 \
+says full_clean takes the backend's errors instead of validating again, so \
+skipping Django's validation is intended and handled elsewhere; the form also \
+has no email field.
+- label: invalid
+</example>
+
+<example>
+<finding>
+- file: app/studio/database/classes.py
+- lines: 52-54
+- explanation: The `output_field=DurationField()` is wrong because `ends_at` \
+represents a point in time (datetime), not a duration. It should be \
+`DateTimeField`. Using `DurationField` will cause the database query to fail \
+when comparing against `timezone.now()`, which is a datetime.
+</finding>
+<file path="app/studio/database/classes.py">
+   16   ONE_MINUTE = timedelta(minutes=1)
+[...]
+   52       ends_at = ExpressionWrapper(
+   53           F("starts_at") + F("series__duration_minutes") * ONE_MINUTE, output_field=DurationField()
+   54       )
+   55       classes = (
+   56           _with_series()
+   57           .alias(ends_at_time=ends_at)
+   58           .filter(series__teacher=teacher, canceled_at__isnull=True, ends_at_time__gt=timezone.now())
+</file>
+- reason: Line 53 declares a duration for a point in time, so DateTimeField \
+would be the right type, but the query does not fail: the expression is only \
+used in the filter at line 58, where PostgreSQL compares the timestamp with \
+timezone.now() correctly. Nothing behaves wrongly, so the true part is cosmetic.
+- label: minor
+</example>
 
 ## Your answer
 
