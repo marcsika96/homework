@@ -55,6 +55,7 @@ The unit-by-unit agent comparison is done for version 3 (2026-12-02, section "Ag
 - **What:** `judge_runs` and the prompt are tested with the scripted model only. Whether `gemini-3.5-flash` follows the label definitions, and how long and expensive one judgement is, is not known. The judge sees the whole file plus the diff plus `AGENTS.md`, roughly 6,000 to 10,000 input tokens per finding (my estimate from the baseline's token counts).
 - **Why not done:** there are no stored dev runs to judge yet, and the Gemini quota of 2026-11-16 is used up.
 - **If it is done later:** after the first dev runs, `reviewgraph eval --judge --limit 3`. One request per finding.
+- **Decided 2026-12-04:** the judge is `qwen3.5:9b` with thinking "low" on Colab (notebook section 10, Decisions in `notes.md`), not Gemini; it first runs right after the test runs. Delete this entry when the first verdicts are home.
 
 ### Verdicts of removed findings stay in the file
 
