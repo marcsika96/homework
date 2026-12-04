@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "S3:app/studio/usecases/sign_in.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 25,
+        "line_end": 26,
+        "concern": "The login logic calls `invalid_credentials` with the email and password from the POST request.",
+        "check": "Case: a user submits a POST request with an email that exists in the database but has an incorrect password. The code passes this to `invalid_credentials`. Contract: the docstring says credentials are checked via `dswSystem.invalidCredentials`, implying this function handles the validation logic. Layer: input validation for authentication is expected here, not delegated elsewhere.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.388,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3573,
+      "output_tokens": 131
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:03:12+00:00"
+}

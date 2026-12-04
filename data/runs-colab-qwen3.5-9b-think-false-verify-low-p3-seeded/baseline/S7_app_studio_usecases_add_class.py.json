@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "S7:app/studio/usecases/add_class.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/usecases/add_class.py",
+        "line_start": 31,
+        "line_end": 34,
+        "category": "transaction",
+        "severity": "high",
+        "explanation": "The conflict check runs outside an atomic block, releasing any acquired locks before the class is stored. This allows a race condition where another request can book the same room between the check and the store, violating the 'room lock held until stored' rule.",
+        "fix": "Move `conflict_or_invalid_data` inside the same `transaction.atomic()` block as `add_class_to_schedule`, or ensure the conflict check does not acquire locks that must be held across transactions."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 11.51,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3479,
+      "output_tokens": 256
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:04:15+00:00"
+}

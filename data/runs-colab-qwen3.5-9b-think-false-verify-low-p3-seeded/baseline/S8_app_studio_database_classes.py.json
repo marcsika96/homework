@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "S8:app/studio/database/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 52,
+        "line_end": 64,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The ExpressionWrapper incorrectly uses `output_field=DurationField()`. Since `ends_at` is computed by adding minutes to `starts_at`, the result is a datetime, not a duration. Filtering with `starts_at__lt=end` (where end is a datetime) will fail because Django cannot compare a datetime field to a duration field.",
+        "fix": "Change `output_field=DurationField()` to `output_field=models.DateTimeField()`."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 12.651,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 5664,
+      "output_tokens": 226
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:04:27+00:00"
+}

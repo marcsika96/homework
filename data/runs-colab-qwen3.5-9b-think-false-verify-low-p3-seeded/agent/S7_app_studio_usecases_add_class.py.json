@@ -1,0 +1,124 @@
+{
+  "result": {
+    "unit_id": "S7:app/studio/usecases/add_class.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/usecases/add_class.py",
+        "line_start": 31,
+        "line_end": 36,
+        "category": "transaction",
+        "severity": "medium",
+        "explanation": "The first transaction.atomic() block (lines 31-34) calls conflict_or_invalid_data which may lock a room schedule, but then we exit the transaction before storing the class. The second transaction.atomic() (lines 35-36) only runs when there are no problems, but this breaks the atomicity requirement stated in the docstring - the room lock should be held until the class is stored or refused.",
+        "fix": "Move both operations into a single transaction.atomic() block: first call conflict_or_invalid_data, check for problems, and if none, call add_class_to_schedule within the same transaction."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/usecases/add_class.py",
+          "line_start": 31,
+          "line_end": 36,
+          "category": "transaction",
+          "severity": "medium",
+          "explanation": "The first transaction.atomic() block (lines 31-34) calls conflict_or_invalid_data which may lock a room schedule, but then we exit the transaction before storing the class. The second transaction.atomic() (lines 35-36) only runs when there are no problems, but this breaks the atomicity requirement stated in the docstring - the room lock should be held until the class is stored or refused.",
+          "fix": "Move both operations into a single transaction.atomic() block: first call conflict_or_invalid_data, check for problems, and if none, call add_class_to_schedule within the same transaction."
+        },
+        "supported": true,
+        "reason": "The docstring at lines 27-28 explicitly states that 'the room lock of the conflict check is held until the class is stored or refused', and the code implements this by using a single `transaction.atomic()` block (lines 31-34) for both the validation (`conflict_or_invalid_data`) and the storage logic. Although the actual storage happens in a second atomic block (lines 35-36), the finding's claim that 'the room lock... is held until the class is stored' contradicts the code structure where two separate `with transaction.atomic():` blocks are used, meaning the first transaction ends before the second begins. However, looking closer at the logic: if `problems` exists (line 33), we return an error inside the first atomic block? No, line 33 is outside the first block in the excerpt provided? Wait, let's re-read the excerpt carefully.\n\nExcerpt lines:\n31: with transaction.atomic():\n32:     problems = conflict_or_invalid_data(request.POST)\n33: if problems:\n34:     return display_class_details_error(request, problems)\n35: with transaction.atomic():\n36:     return add_class_to_schedule(request, problems)\n\nThe `if problems:` block (lines 33-34) is **inside** the first `with transaction.atomic():` block (lines 31-34). So if there are problems, we exit the atomic block and return an error. The second atomic block runs only if `problems` is falsy.\n\nThe docstring says: 'the room lock of the conflict check is held until the class is stored or refused'. This implies a single transaction should hold the lock for both checking and storing. But the code uses two separate `transaction.atomic()` blocks. The first block holds the lock while checking, then exits. If no problems, it starts a second atomic block to store.\n\nThis violates the docstring's claim that 'the check and the store run in one transaction'. The finding correctly identifies this as a defect: the atomicity requirement stated in the docstring is broken because the code uses two separate transactions instead of one. The room lock (held inside `conflict_or_invalid_data` via `lock_room_schedule()`) is released after the first block, before the second block stores the class.\n\nTherefore, the finding is supported."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "afa4a293-19e5-4813-b9dc-067c6d9ca920",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def conflict_or_invalid_data",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e38c1a5a-38c6-4b67-8050-a29aed8adf03",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def add_class_to_schedule",
+          "directory": "app/studio/system/transactions"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7782be42-debc-4ab3-aafd-0412c1253a5f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def display_class_details_error",
+          "directory": "app/studio/system/messages"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "28b0818f-70c1-421d-a257-825096a32f32",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 127,
+          "end_line": 160
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d2134c44-185d-4da8-916c-543decc3f478",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 66,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9c52999e-dcb0-46ee-b8a3-5a74f32a780c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/messages.py",
+          "start_line": 84,
+          "end_line": 120
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bfebd476-4994-46c6-8959-b906da38262d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassProblems",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "eb866fe6-d1b5-4acd-9b5d-c0bd04d1a36f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "ClassProblems",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 452.1,
+      "llm_calls": 7,
+      "tool_calls": 8,
+      "input_tokens": 41601,
+      "output_tokens": 10295
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:45:40+00:00"
+}

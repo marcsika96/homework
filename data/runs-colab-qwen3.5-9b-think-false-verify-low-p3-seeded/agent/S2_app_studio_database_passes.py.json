@@ -1,0 +1,102 @@
+{
+  "result": {
+    "unit_id": "S2:app/studio/database/passes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "2eff59b0-0254-417c-acec-369d91655ae7",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Pass",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1f2f33a0-3ca4-4ba7-a56f-5f1a09429644",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 136,
+          "end_line": 220
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "930c03c1-9c38-41ac-be58-fbda809e1775",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "retrieve_active_passes",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ec6b5444-28ff-484d-b40b-23f02a400801",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 168,
+          "end_line": 220
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8ea6e4a6-869a-41ef-8bcf-776f50a46f7f",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 73,
+          "end_line": 135
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "84eaabae-0bed-456e-943f-1768857affb5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/tests/usecases/test_uc03_purchase_pass.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "65e59783-aa91-41a2-9a0d-bf7e7bba66b2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/tests/records.py",
+          "start_line": 1,
+          "end_line": 40
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4dff9450-c144-4431-9584-0b68b58b7823",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "retrieve_active_passes.*assert",
+          "directory": "app/tests"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 377.826,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 77998,
+      "output_tokens": 8024
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:16:13+00:00"
+}

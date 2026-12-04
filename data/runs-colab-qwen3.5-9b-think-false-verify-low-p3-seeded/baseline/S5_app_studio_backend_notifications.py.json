@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "S5:app/studio/backend/notifications.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/notifications.py",
+        "line_start": 34,
+        "line_end": 35,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The code checks against all valid values in the model, but the business rule (docstring) explicitly limits acceptance to 'today or tomorrow'. If the model includes other windows, invalid data would be accepted.",
+        "fix": "Filter NotificationWindow.values to only include today and tomorrow before checking, or check specifically for those two values."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 9.043,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3430,
+      "output_tokens": 173
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:03:45+00:00"
+}

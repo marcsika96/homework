@@ -1,0 +1,169 @@
+{
+  "result": {
+    "unit_id": "S8:app/studio/database/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 52,
+        "line_end": 53,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The output_field should be DateTimeField, not DurationField. This causes the alias to have an incorrect field type, which will break any code that expects a datetime value for ends_at_time.",
+        "fix": "Change `output_field=DurationField()` to `output_field=models.DateTimeField()`."
+      },
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 58,
+        "line_end": 58,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "Using `starts_at__gt=timezone.now()` excludes classes that start exactly at the current moment, but they should be included as they haven't ended yet. This should be `starts_at__gte` to include classes starting now.",
+        "fix": "Change `starts_at__gt=timezone.now()` to `starts_at__gte=timezone.now()`."
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/database/classes.py",
+        "line_start": 140,
+        "line_end": 145,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The bulk_create comprehension doesn't include `series=series` for each occurrence, which will cause a database error since series is a required foreign key. The occurrences need to reference the created series.",
+        "fix": "Add `series=series` to each ClassOccurrence in the comprehension: `ClassOccurrence(series=series, starts_at=starts_at, description=details.description, capacity=details.capacity)`."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/database/classes.py",
+          "line_start": 52,
+          "line_end": 53,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The output_field should be DateTimeField, not DurationField. This causes the alias to have an incorrect field type, which will break any code that expects a datetime value for ends_at_time.",
+          "fix": "Change `output_field=DurationField()` to `output_field=models.DateTimeField()`."
+        },
+        "supported": true,
+        "reason": "The expression `F(\"starts_at\") + F(\"series__duration_minutes\") * ONE_MINUTE` calculates an absolute end timestamp (datetime), but the `ExpressionWrapper` specifies `output_field=DurationField()`. This tells Django to treat the result as a duration (timedelta) rather than a datetime, which contradicts the alias name `ends_at_time` and breaks code expecting a datetime value."
+      },
+      {
+        "finding": {
+          "file": "app/studio/database/classes.py",
+          "line_start": 58,
+          "line_end": 58,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "Using `starts_at__gt=timezone.now()` excludes classes that start exactly at the current moment, but they should be included as they haven't ended yet. This should be `starts_at__gte` to include classes starting now.",
+          "fix": "Change `starts_at__gt=timezone.now()` to `starts_at__gte=timezone.now()`."
+        },
+        "supported": true,
+        "reason": "The docstring for `retrieve_teaching_schedule` states that a class is upcoming 'until it has ended'. A class starting exactly at the current moment (`starts_at == timezone.now()`) has not yet ended (since duration > 0). Using `gt` excludes these valid upcoming classes. Additionally, the optional `start` parameter on line 61 uses `gte`, indicating inclusive boundaries are intended for time ranges."
+      },
+      {
+        "finding": {
+          "file": "app/studio/database/classes.py",
+          "line_start": 140,
+          "line_end": 145,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The bulk_create comprehension doesn't include `series=series` for each occurrence, which will cause a database error since series is a required foreign key. The occurrences need to reference the created series.",
+          "fix": "Add `series=series` to each ClassOccurrence in the comprehension: `ClassOccurrence(series=series, starts_at=starts_at, description=details.description, capacity=details.capacity)`."
+        },
+        "supported": false,
+        "reason": "The excerpt at lines 140-145 explicitly shows `series=series` being passed to the `ClassOccurrence` constructor inside the comprehension (line 142). The finding claims this parameter is missing, which contradicts the visible code."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "15e4fb7a-62b8-49b5-980f-b4998e827f0d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassOccurrence",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f300820f-57b7-463a-8582-40073161ac8d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Room",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d03605a3-1c4a-49f7-b1f3-f5724c58b615",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def store_class_change",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8a5e8cf2-73c3-4fe0-9b2a-8c81254c79bc",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 61,
+          "end_line": 90
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "945f3cee-c1c8-4d73-af4d-55e567702894",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/settings.py",
+          "start_line": 44,
+          "end_line": 65
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7189ea96-2fab-4ec5-a42b-45355a6320b6",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 1,
+          "end_line": 60
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1a264c4e-e8a9-473f-a323-0e536c885586",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "retrieve_selected_class.*teacher",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1a2061c8-6009-42b0-a9fd-e933f6fab718",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassSeries",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 424.806,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 61957,
+      "output_tokens": 9486
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:52:45+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "S1:app/studio/usecases/access.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/usecases/access.py",
+        "line_start": 49,
+        "line_end": 49,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The code assigns the entire dictionary returned by `redirect_to_login` to the response header instead of extracting the 'Location' value, causing an invalid header and a broken redirect.",
+        "fix": "Change line 49 to: `response['HX-Redirect'] = redirect_to_login(next_page or '/', reverse('login'))['Location']`"
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 207.591,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3921,
+      "output_tokens": 227
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:02:52+00:00"
+}

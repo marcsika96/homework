@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "S6:app/studio/backend/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 107,
+        "line_end": 109,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code compares `start` (naive datetime from `_local_start`) with `timezone.now()` (aware datetime), which will raise a TypeError in Python 3.6+ when comparing naive and aware datetimes. This causes a crash instead of properly validating the start time.",
+        "fix": "Convert `timezone.now()` to naive by using `timezone.now().replace(tzinfo=None)` or convert `start` to aware by using `timezone.make_aware(start)`. Given the context uses `timezone.localtime`, the safer fix is `if start.replace(tzinfo=None) <= timezone.now().replace(tzinfo=None):`."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 17.744,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 6702,
+      "output_tokens": 302
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:04:03+00:00"
+}

@@ -1,0 +1,43 @@
+{
+  "result": {
+    "unit_id": "S4:app/studio/backend/push.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/push.py",
+        "line_start": 67,
+        "line_end": 67,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code treats all 4xx errors (including 403 Forbidden) as reasons to remove the subscription, but only 404/410 indicate an expired/gone subscription. Removing a valid subscription due to bad keys or auth data is wrong.",
+        "fix": "Only call `remove_push_subscription` when `error.response.status_code` is in `GONE_STATUSES` (404, 410)."
+      },
+      {
+        "file": "app/studio/backend/push.py",
+        "line_start": 79,
+        "line_end": 82,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The function parses JSON and checks if keys exist, but does not validate that the parsed object is actually a valid push subscription (e.g., checking types of values). If `subscription['endpoint']` is an empty string or `keys['p256dh']` is None, the condition passes incorrectly.",
+        "fix": "Add explicit type checks: ensure `subscription['endpoint']` is a non-empty string and `keys['p256dh']` and `keys['auth']` are non-empty strings before returning the subscription."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 23.895,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4176,
+      "output_tokens": 526
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "8a77b08ba015518c70a2484adaa195ad0e257faf",
+  "timestamp": "2026-12-02T20:03:36+00:00"
+}

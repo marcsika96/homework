@@ -25,7 +25,7 @@ The unit-by-unit agent comparison is done for version 3 (2026-12-02, section "Ag
 - **Baseline result (2026-12-01, section "Baseline dev run, prompt version 2" in `notes.md`):** the rise 35 → 44 is entirely group A (4 → 13), the model reasoning inside `explanation` and concluding "no defect" while the item stays. D fell 9 → 5 but did not vanish; C rose 4 → 7. A further option there: let the model write the concrete case before it commits to `severity` (a schema change of both systems). the prompts, add the judge examples
 - **Update 2026-12-01:** prompt version 3 (section "Prompt version 3" in `notes.md`) takes that option and rewrites all prompts; it needs its dev runs (baseline about 8 minutes, agent about 1 hour on the T4, folder `-p3`) before the decision. The agent comparison of version 2 above is still useful as the reference for version 3. (see "The judge prompt has no examples" below), run the judge (notebook section 10) on the frozen dev runs, and only after that the test set.
 - **Version 3 results (2026-12-02):** both systems have the fewest false findings of the three versions (baseline 12, agent 6 kept); the self-check's drop reasons are right in 9 of 10. What the agent still keeps is C and D, which its prompt already asks about, and the same claim is kept at one line and dropped at another: the limit of the model, not of the wording. **Claude's recommendation: freeze version 3 as it is**, because another prompt version costs a whole T4 session (about 1.5 hours for the agent) and dev cannot show a gain in precision (no valid defect) or a loss in recall.
-- **Decided 2026-12-02: version 3 is frozen** (Decisions in `notes.md`; `tests/test_prompt_freeze.py` fails on any change of the frozen texts). Judge examples added the same day (judge prompt version 3; no `valid` one, see below). Left of this entry: the judge (notebook section 10) on the frozen dev runs `-p3`, then the test units.
+- **Decided 2026-12-02: version 3 is frozen** (Decisions in `notes.md`; `tests/test_prompt_freeze.py` fails on any change of the frozen texts). Judge examples added the same day (judge prompt version 3), the `valid` one from seeded unit S7 on 2026-12-04 (judge prompt version 4, Decisions in `notes.md`). Left of this entry: the judge (notebook section 10) on the frozen dev runs `-p3`, then the test units.
 
 ### Explanations cut off before a quote character
 
@@ -40,14 +40,15 @@ The unit-by-unit agent comparison is done for version 3 (2026-12-02, section "Ag
 - **What:** point 4 of the plan of 2026-11-25: the reason the self-check gave in the `bench_local.py` run of 2026-11-24.
 - **Why not done:** `bench_local-<tag>.jsonl` is not in the Drive export; it may not have been copied to Drive.
 
+## From the seeded runs (2026-12-04)
+
+### The self-check cannot see what is outside its excerpt
+
+- **What:** in seeded unit S4 the self-check dropped a true finding with "Not enough context": the finding names `GONE_STATUSES`, which is defined at line 15, while the excerpt of `verify_finding` is 20 lines around the finding (45-91), and the look-up had not read the top of the file (section "Seeded dev run" in `notes.md`). Module constants, imports and helpers further away are never in the excerpt.
+- **Why not done:** the prompts are frozen and nothing is tuned on the seeded units (Decisions, 2026-12-02). A wider excerpt, or the file's top-level names in the request, would be a change of the system made because of a seeded result.
+- **If it is done later:** after the test runs, as future work in `EVALUATION.md`, with S4 as the failure case; changing it before would need new dev runs and a new freeze.
+
 ## From Exercise 6.2 (the judge)
-
-### The judge has no `valid` example
-
-- **What:** since 2026-12-02 the judge prompt has one `invalid` and one `minor` example from the version 3 dev runs (Decisions in `notes.md`), but no `valid` one; the plan asks for one per label.
-- **Why not done:** the dev set has no known valid defect, the commits before I1 are design steps without code (decision of 2026-11-24), and an invented example would not be "taken from the dev units".
-- **What it may cost:** a judge that never saw a `valid` example may lean towards `minor` or `invalid`. The hand check of the test verdicts measures it; name it in `EVALUATION.md`.
-- **Plan (2026-12-02):** the eight seeded-defect units (`DATA.md`, "Seeded defects") are the source. Run them on Colab (notebook section 9b, about 35 minutes), then Claude lists which findings are at a seeded defect, I label one by hand as `valid`, and it becomes the third example (`JUDGE_PROMPT_VERSION` "4"). Only then the judge, on the dev runs `-p3` and the seeded runs. The seeded runs' numbers (found by the baseline, by the agent's drafts, kept by the self-check) are a dev result of their own.
 
 ### The judge has never run against a real model
 

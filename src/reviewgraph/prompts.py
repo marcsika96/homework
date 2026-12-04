@@ -368,7 +368,9 @@ text fields write code with single quotes, never with a double quote character."
 # Not part of the reviewer: it rates findings afterwards. It has its own version
 # number, because changing it does not change what the two systems produce.
 # 2 (2026-12-01): reason before label, XML delimiters, the code sections of AGENTS.md.
-JUDGE_PROMPT_VERSION = "3"
+# 3 (2026-12-02): an invalid and a minor example from the dev runs.
+# 4 (2026-12-04): a valid example from seeded unit S7.
+JUDGE_PROMPT_VERSION = "4"
 
 JUDGE_SYSTEM_PROMPT = """\
 You rate one finding of an automated code review of a Django web application \
@@ -409,9 +411,40 @@ category, a wrong severity or a weak fix does not change the label.
 
 ## Examples
 
-Two findings from other commits of this project, rated by hand. Each shows the \
-finding, the lines of <file> that decide it, and the answer. The second one has \
+Three findings from other commits of this project, rated by hand. Each shows the \
+finding, the lines of <file> that decide it, and the answer. The third one has \
 a true core, while the consequence it claims does not happen.
+
+<example>
+<finding>
+- file: app/studio/usecases/add_class.py
+- lines: 31-36
+- explanation: The first transaction.atomic() block (lines 31-34) calls \
+conflict_or_invalid_data which may lock a room schedule, but then we exit the \
+transaction before storing the class. The second transaction.atomic() (lines \
+35-36) only runs when there are no problems, but this breaks the atomicity \
+requirement stated in the docstring - the room lock should be held until the \
+class is stored or refused.
+</finding>
+<file path="app/studio/usecases/add_class.py">
+   27       The room lock of the conflict check is held until the class is stored or refused (stack rule 1), so
+   28       the check and the store run in one transaction.\"\"\"
+   29       if request.method == "GET":
+   30           return present_class_creation_form(request)
+   31       with transaction.atomic():
+   32           problems = conflict_or_invalid_data(request.POST)
+   33       if problems:
+   34           return display_class_details_error(request, problems)
+   35       with transaction.atomic():
+   36           return add_class_to_schedule(request, problems)
+</file>
+- reason: The docstring (lines 27-28) requires the check and the store in one \
+transaction, but the check's transaction ends after line 32 and the store opens \
+a new one at line 35, so the room lock is released in between and two teachers \
+submitting overlapping classes at the same time can both pass the check and \
+both be stored.
+- label: valid
+</example>
 
 <example>
 <finding>
