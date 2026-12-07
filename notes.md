@@ -96,6 +96,7 @@ Working notes for ReviewGraph. Decisions, problems and their fixes go here as th
 | 2026-12-07 | Gemini 4 Hydrogen (Gemini app, high setting) | Drafted the labels of the other 11 judged test findings with the same prompt; I agreed with all 11. |
 | 2026-12-07 | Claude Code (Sonnet 5.5 subagent, medium effort) | At my request: labelled the other 11 judged test findings without seeing any other labels (all invalid); merged into `data/handcheck_rest.csv` after my labels were committed. |
 | 2026-12-07 | Claude Code | At my request: the metrics of 6.5 (`evaluation/metrics.py`, `--labels` and `--report` of `eval --cached`, `data/seeded/found.json` from the notes, `tests/test_metrics.py` with a three-unit sample in `tests/data/metrics_sample/`), the reports `docs/metrics_test.md` and `docs/metrics_seeded.md`, and the Gemini prices (looked up on the pricing page). |
+| 2026-12-07 | Claude Code | At my request: drafted `EVALUATION.md` (6.6): setup and changes from the specification, labels, formulas, the test, agreement, seeded and tuning tables from the stored data, three failure cases (each checked against the stored trace, the self-check reason, the judge's reason and the target code), the hypothesis and the threats to validity. |
 
 
 ## Decisions
