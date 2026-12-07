@@ -85,6 +85,30 @@ def sample_for_handcheck(
     return sample
 
 
+def remaining_for_handcheck(
+    units: list[Unit],
+    systems: list[str],
+    done_ids: set[str],
+    runs_dir: Path = RUNS_DIR,
+    seed: int = HANDCHECK_SEED,
+) -> list[HandcheckItem]:
+    """Every judged finding whose id is not in `done_ids`, in one shuffled order.
+
+    Used after the sample, when the judge turned out to disagree with the hand
+    check, so that every judged test finding gets a hand label (decision of 2026-12-07).
+    """
+    units_by_id = {unit.id: unit for unit in units}
+    rest = [
+        HandcheckItem(units_by_id[record.result.unit_id], system, finding)
+        for system in systems
+        for record in load_records(units, system, runs_dir)
+        for finding in select_for_judging(record.result)
+    ]
+    rest = [item for item in rest if item.id not in done_ids]
+    random.Random(seed).shuffle(rest)
+    return rest
+
+
 def lines_text(finding: Finding) -> str:
     if finding.line_start == finding.line_end:
         return str(finding.line_start)

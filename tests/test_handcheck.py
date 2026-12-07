@@ -9,6 +9,7 @@ from reviewgraph.evaluation.handcheck import (
     SHEET_COLUMNS,
     HandcheckItem,
     read_sheet,
+    remaining_for_handcheck,
     sample_for_handcheck,
     spread_over_categories,
     write_reading_copy,
@@ -137,3 +138,13 @@ def test_the_reading_copy_has_the_diff_and_the_files(tiny_repo, tmp_path):
     assert "agent" not in text.split("\n## 1.")[1]               # the finding's part does not name the system
     assert (tmp_path / "out" / "files" / sha7 / VIEWS).exists()
     assert (tmp_path / "out" / "files" / sha7 / "AGENTS.md").exists()
+
+
+def test_the_rest_is_every_judged_finding_not_yet_labelled(runs):
+    units, runs_dir = runs
+    sample = sample_for_handcheck(units, ["baseline", "agent"], runs_dir, per_system=4)
+
+    rest = remaining_for_handcheck(units, ["baseline", "agent"], {item.id for item in sample}, runs_dir)
+
+    assert len(sample) + len(rest) == 12 + 6                 # all judged findings of both systems
+    assert not {item.id for item in sample} & {item.id for item in rest}
