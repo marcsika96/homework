@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/backend/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 35,
+        "line_end": 40,
+        "concern": "The ClassPolicy dataclass is defined with required fields but no default values, which may cause issues if used without explicit arguments.",
+        "check": "Case: If resolve_class_policy returns a ClassPolicy instance and it is later serialized or passed to a function expecting defaults, it would fail. Contract: The docstring says it represents the effective policy; the implementation in resolve_class_policy always provides both fields. Layer: Dataclasses are often defined with required fields when they are only constructed by controlled code.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 5.499,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3695,
+      "output_tokens": 138
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:42+00:00"
+}

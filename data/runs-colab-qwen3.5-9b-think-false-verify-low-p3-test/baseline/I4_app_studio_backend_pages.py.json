@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 71,
+        "line_end": 72,
+        "concern": "The purchase request key is generated on every page render, but the code does not check if the caller provided a specific key that must be used.",
+        "check": "Case: If the frontend sends a `purchase_request_key` in the URL or POST data to match an existing session, this code ignores it and generates a new one, breaking the association. Contract: The docstring says 'each serving of the page issues a new key', implying no external key is expected, but the function signature accepts `pass_types` without a key parameter, suggesting the caller might expect to pass one. Layer: No rule mandates ignoring an incoming key; typically, if a key is provided it should be validated or used.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 197.688,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4073,
+      "output_tokens": 181
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:49:34+00:00"
+}

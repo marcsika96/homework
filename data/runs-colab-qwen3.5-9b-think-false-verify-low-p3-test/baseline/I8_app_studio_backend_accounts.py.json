@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/backend/accounts.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/accounts.py",
+        "line_start": 58,
+        "line_end": 59,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The check `data.get('role') not in REGISTRABLE_ROLES` fails when `data.get('role')` is an empty string, because an empty string is not in `REGISTRABLE_ROLES`, so it would incorrectly trigger the error message instead of allowing the registration to proceed with a valid role selection.",
+        "fix": "Change the condition to `if data.get('role') not in REGISTRABLE_ROLES or not data.get('role'):`. This ensures that an empty string is treated as invalid and triggers the appropriate error message."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.799,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4504,
+      "output_tokens": 256
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:43+00:00"
+}

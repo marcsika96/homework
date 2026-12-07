@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/database/bookings.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/bookings.py",
+        "line_start": 105,
+        "line_end": 105,
+        "category": "model-rule",
+        "severity": "high",
+        "explanation": "The function allows creating duplicate registrations for the same dancer and class because it lacks a uniqueness check. This violates the rule that 'a dancer can hold only one registration per class'.",
+        "fix": "Add a `get_or_none` or filter to check for existing registrations before creating, or use `update_or_create` with appropriate defaults."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.263,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4745,
+      "output_tokens": 191
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:00+00:00"
+}

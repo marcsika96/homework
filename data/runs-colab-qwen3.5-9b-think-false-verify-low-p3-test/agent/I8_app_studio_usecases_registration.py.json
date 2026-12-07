@@ -1,0 +1,146 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/usecases/registration.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 35,
+        "line_end": 38,
+        "concern": "The docstring on line 35 is malformed and appears to be a copy-paste error from the module-level docstring.",
+        "check": "Case: reading the file shows line 35 contains `dswSystem.displayRegistrationError, or dswSystem.sendAccountVerificationEmail.` which is incomplete text. Contract: no docstring contract here; this is just documentation. Layer: documentation errors are not defects per rules.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 41,
+        "line_end": 45,
+        "concern": "The POST handler for registration does not handle the case where `send_account_verification_email` might raise an exception after storing the registration.",
+        "check": "Case: if `send_account_verification_email` raises after `store_pending_registration`, the transaction will rollback but no error is caught. Contract: the docstring says 'the email leaves only after the registration is stored (stack rule 2)' implying atomicity, but doesn't specify error handling. Layer: error handling should be explicit for user-facing endpoints.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 56,
+        "line_end": 64,
+        "concern": "The `verify_email` function reads the registration with lock, but if `create_dancer_account` or `submit_teacher_registration_for_approval` fails after reading, the transaction will rollback correctly.",
+        "check": "Case: if `create_dancer_account` raises an exception, the `transaction.atomic()` context manager will rollback. Contract: the docstring says 'The registration is read again for the role decision' which matches the code flow. Layer: Django's atomic transactions handle rollback automatically.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 71,
+        "line_end": 72,
+        "concern": "The `resend_verification` function calls `resend_account_verification_email` without first checking if the token is valid or if a registration exists.",
+        "check": "Case: calling `resend_account_verification_email(request, token)` with an invalid token would cause `retrieve_pending_registration` inside it to return None and raise Http404. Contract: the docstring says 'for the registration of the expired link' but doesn't specify error handling for invalid tokens. Layer: the called function already handles the None case by raising Http404.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "35bcd37b-be16-42c2-840c-24543e3b5f16",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalid_registration_details",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "daafa8b8-030f-43ae-b69d-a687e2b0da7a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def send_account_verification_email",
+          "directory": "app/studio/system/transactions"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "002293e9-b532-49b3-8fa1-a80dc1ff3139",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_pending_registration",
+          "directory": "app/studio/database/accounts"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "340d0294-5f3b-4aec-8f79-cb7b15b3ec7b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def resend_account_verification_email",
+          "directory": "app/studio/system/transactions"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "03041feb-4ae2-4fd9-8be6-a6b0a5924118",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 207,
+          "end_line": 230
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "039f1a7b-25dd-4f09-8601-116ae64456c4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 197,
+          "end_line": 240
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "94b0f57f-de7a-4b9c-84fc-45a54e5de8f0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "50ba01af-35da-439b-a313-f8aff0b1f8b9",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 241,
+          "end_line": 280
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 54.51,
+      "llm_calls": 4,
+      "tool_calls": 8,
+      "input_tokens": 26374,
+      "output_tokens": 1203
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T16:09:26+00:00"
+}

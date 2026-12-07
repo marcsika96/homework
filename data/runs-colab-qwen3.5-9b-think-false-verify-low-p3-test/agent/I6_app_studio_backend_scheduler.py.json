@@ -1,0 +1,146 @@
+{
+  "result": {
+    "unit_id": "I6:app/studio/backend/scheduler.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 25,
+        "line_end": 25,
+        "concern": "The code uses getattr(occurrence, job.value) to check if a class has been processed by a job, but this assumes the field exists on every occurrence.",
+        "check": "Case: when job.value is 'waiting_list_closed_at', getattr returns None if the field doesn't exist or is null. Contract: ProcessingJob enum values map to ClassOccurrence fields (waiting_list_closed_at, attendance_checked_at, tickets_deducted_at). Layer: The code relies on these fields existing as per the model definition.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 41,
+        "line_end": 41,
+        "concern": "The code accesses registration_counts[occurrence.pk] without checking if the key exists, which could raise KeyError.",
+        "check": "Case: if an occurrence is in due_classes but not in registration_counts dict, this raises KeyError. Contract: The caller passes counts from retrieve_class_registration_count which should include all due_classes. Layer: Input validation should happen at the call site or the function should handle missing keys.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 41,
+        "line_end": 41,
+        "concern": "The code accesses policies[occurrence.pk] without checking if the key exists, which could raise KeyError.",
+        "check": "Case: if an occurrence is in due_classes but not in policies dict, this raises KeyError. Contract: The caller passes policies from resolve_class_policy which should include all occurrences. Layer: Input validation should happen at the call site or the function should handle missing keys.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 71,
+        "line_end": 71,
+        "concern": "The code converts now to local timezone using timezone.localtime(now), but this may not be necessary if now is already in the correct timezone.",
+        "check": "Case: if now is a UTC datetime, localtime converts it correctly. Contract: The docstring says 'time and day are the studio's local ones'. Layer: Django's timezone handling is standard practice.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "6c330438-cb39-462a-be85-d49a7ef08d78",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Occurrence|class Class",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bc7048c3-566d-4319-bdee-4d208cb4afcd",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 61,
+          "end_line": 135
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4c8db567-4b7e-44ed-899d-31c0931801a8",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ProcessingJob|ProcessingJob.*value",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "76c7b799-48cd-4bdc-91d0-e46ba428bbb0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "872c6942-7119-47e9-9f01-04002ae4ca5d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "identify_classes_entering_non_cancellable_window|identify_underattended_classes|identify_classes_due_for_ticket_deduction|check_notification_schedule",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "72ce3ff8-d865-446c-8281-75cee716843e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/background.py",
+          "start_line": 130,
+          "end_line": 175
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1f535e77-eb29-40ea-888c-271b971aae2b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def resolve_class_policy",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "169d2ec4-33b8-4500-851f-d4a20bf740c5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 257,
+          "end_line": 310
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 62.534,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 67767,
+      "output_tokens": 1325
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:52:58+00:00"
+}

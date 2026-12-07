@@ -1,0 +1,184 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 276,
+        "line_end": 278,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code assumes all affected occurrences have a new start time in `rescheduled`, but if an occurrence wasn't rescheduled, `new_start` would be None, causing `store_class_change` to receive invalid data.",
+        "fix": "Check that `new_start` is not None before calling `store_class_change`, or filter out unchanged occurrences."
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 312,
+        "line_end": 315,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "If `lock_affected_classes` fails, the code doesn't catch the exception and continues with incomplete cancellation, potentially leaving the system in an inconsistent state.",
+        "fix": "Wrap the locking logic in a try-except block and handle failures appropriately."
+      },
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 286,
+        "line_end": 297,
+        "category": "error-handling",
+        "severity": "medium",
+        "explanation": "The code sends push notifications for waiting list promotions without checking if the promotion actually occurred, which could lead to incorrect notifications being sent if `store_class_registration` fails or returns None.",
+        "fix": "Check that `promoted_entry` is valid and that `store_class_registration` succeeded before sending push notifications."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 276,
+          "line_end": 278,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The code assumes all affected occurrences have a new start time in `rescheduled`, but if an occurrence wasn't rescheduled, `new_start` would be None, causing `store_class_change` to receive invalid data.",
+          "fix": "Check that `new_start` is not None before calling `store_class_change`, or filter out unchanged occurrences."
+        },
+        "supported": true,
+        "reason": "The code iterates over all affected occurrences but retrieves the new start time from a dictionary that likely only contains entries for rescheduled occurrences (based on the function name). For unchanged occurrences, `.get()` returns `None`. Passing `None` to `store_class_change` is invalid if the model field is non-nullable."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 286,
+          "line_end": 297,
+          "category": "error-handling",
+          "severity": "medium",
+          "explanation": "The code sends push notifications for waiting list promotions without checking if the promotion actually occurred, which could lead to incorrect notifications being sent if `store_class_registration` fails or returns None.",
+          "fix": "Check that `promoted_entry` is valid and that `store_class_registration` succeeded before sending push notifications."
+        },
+        "supported": false,
+        "reason": "The code relies on standard Python/Django exception handling where `store_class_registration` (a database write operation) would raise an exception on failure, stopping execution before the push message is sent. If it returns a value, the subsequent calls (`convert_waiting_list_lock`, `remove_waiting_list_entry`) are expected to handle valid objects; passing None would likely cause an exception in those functions as well, preventing the push message from being sent. There is no rule requiring explicit return value checks for this pattern."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 312,
+          "line_end": 315,
+          "category": "error-handling",
+          "severity": "high",
+          "explanation": "If `lock_affected_classes` fails, the code doesn't catch the exception and continues with incomplete cancellation, potentially leaving the system in an inconsistent state.",
+          "fix": "Wrap the locking logic in a try-except block and handle failures appropriately."
+        },
+        "supported": false,
+        "reason": "The finding claims that if `lock_affected_classes` fails (raises an exception), the code continues to execute subsequent lines leading to 'incomplete cancellation'. In Python, an uncaught exception terminates function execution immediately; it does not allow continuation to subsequent lines. Therefore, if `lock_affected_classes` raises an exception at line 312, the loop starting at line 313 will not execute, and no partial cancellation occurs. The system state remains consistent (pre-lock)."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "1d197b3e-5780-466d-99e9-930be14debce",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def select_promoted_entries",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "48a33039-18b6-494a-8ff4-0510c1fbe2ea",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def compute_rescheduled_occurrences",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f7cabe4c-feeb-4c8b-a541-0104d4dbbcf2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def read_class_change",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cab4a974-9537-4471-9a98-2619d9f285d6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def storing_order",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c2989722-6ab5-4984-ab79-0e0a579b3fc3",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def select_reschedule_recipients",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8b3574fb-68ca-4ff4-bc60-b783cf7f38ba",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_affected_classes",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e5fb4255-bec3-433d-8a66-ef75b1ac0b7e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def remove_waiting_list_entry",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "00c21662-7e40-4695-9443-e120684c8308",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_enrolled_dancers",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "03c7227a-340e-4209-a5bc-19b6e22e51a0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_waiting_list",
+          "directory": "app/studio/database"
+        },
+        "status": "budget_exceeded"
+      },
+      {
+        "tool_call_id": "16e06bd3-2049-42bc-a3ac-122e5bb2e2db",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def cancel_class",
+          "directory": "app/studio/database"
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 566.487,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 29480,
+      "output_tokens": 15751
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:43:41+00:00"
+}

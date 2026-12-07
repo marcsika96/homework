@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/backend/classes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 252,
+        "line_end": 252,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code filters `booked` records to exclude those in `leaving_out` from the list of existing classes (`held`). However, it then checks if any `start` (from the new occurrences being added) overlaps with any record in `held`. If a new occurrence is being moved into a slot that was previously occupied by an occurrence in `leaving_out`, and that old occurrence is excluded from `held`, the overlap check will incorrectly flag a conflict only if there is another class in that slot. But more critically, if the user is moving a class to its own previous slot (which should be allowed), the logic might work, but the intent is to allow moving into the old slot of the *same* series occurrence being edited. The real defect is subtle: if `leaving_out` contains an occurrence that is being moved, and we exclude it from `held`, then checking a new start against `held` is correct for avoiding conflicts with *other* classes. However, the docstring says 'leaving out the edited occurrences' own current slots', implying we should allow moving into them. The code does this by excluding them from `held`. This seems correct. Wait, let me re-read. The issue is: if I am editing occurrence A, and I want to move it to its old slot (which was occupied by A), I should not get a conflict. By excluding A from `held`, the check `start < held_end` will not trigger for A's old slot. This is correct. But what if there are multiple occurrences in `leaving_out`? The code excludes all of them. This is also correct. Is there a case where this fails? Perhaps if the user wants to move occurrence A to a slot currently occupied by occurrence B, and occurrence B is NOT in `leaving_out`. Then B is in `held`, and the conflict is detected correctly. What if occurrence B IS in `leaving_out`? Then B is excluded from `held`, so no conflict is detected with B. This is correct because both are being moved together (same series). So the logic seems correct. Let me look closer at the line itself. The condition is `booked.pk not in leaving_out`. This filters out the occurrences that are being edited. This allows the new start times to overlap with the old start times of the edited occurrences, which is the desired behavior for rescheduling a series. I cannot find a concrete case where this is wrong based on the visible code and docstring.",
+        "fix": ""
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 26.994,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 7248,
+      "output_tokens": 646
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:52:43+00:00"
+}

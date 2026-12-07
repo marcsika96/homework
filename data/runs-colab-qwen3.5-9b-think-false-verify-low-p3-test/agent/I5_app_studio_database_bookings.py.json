@@ -1,0 +1,146 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/database/bookings.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/database/bookings.py",
+        "line_start": 105,
+        "line_end": 105,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The function creates a registration without checking if one already exists for this dancer and occurrence. While the database has a unique constraint, this allows race conditions where two concurrent requests both pass before either detects the conflict, causing an IntegrityError on the second insert.",
+        "fix": "Add a check using get() or filter() before create(), or use update_or_create() with appropriate defaults to handle duplicates gracefully."
+      },
+      {
+        "file": "app/studio/database/bookings.py",
+        "line_start": 114,
+        "line_end": 114,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The function creates a waiting list entry without checking if one already exists for this dancer and occurrence. While the database has a unique constraint, this allows race conditions where two concurrent requests both pass before either detects the conflict, causing an IntegrityError on the second insert.",
+        "fix": "Add a check using get() or filter() before create(), or use update_or_create() with appropriate defaults to handle duplicates gracefully."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/database/bookings.py",
+          "line_start": 105,
+          "line_end": 105,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The function creates a registration without checking if one already exists for this dancer and occurrence. While the database has a unique constraint, this allows race conditions where two concurrent requests both pass before either detects the conflict, causing an IntegrityError on the second insert.",
+          "fix": "Add a check using get() or filter() before create(), or use update_or_create() with appropriate defaults to handle duplicates gracefully."
+        },
+        "supported": false,
+        "reason": "The code relies on a database UniqueConstraint to enforce uniqueness, which is standard Django practice. The docstring explicitly states 'a concurrent duplicate is rejected', confirming this behavior is intended. Race conditions resulting in IntegrityErrors are expected when using DB constraints and should be handled by the caller, not prevented by application-level checks."
+      },
+      {
+        "finding": {
+          "file": "app/studio/database/bookings.py",
+          "line_start": 114,
+          "line_end": 114,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The function creates a waiting list entry without checking if one already exists for this dancer and occurrence. While the database has a unique constraint, this allows race conditions where two concurrent requests both pass before either detects the conflict, causing an IntegrityError on the second insert.",
+          "fix": "Add a check using get() or filter() before create(), or use update_or_create() with appropriate defaults to handle duplicates gracefully."
+        },
+        "supported": false,
+        "reason": "The docstring of `store_waiting_list_entry` explicitly states that 'a concurrent duplicate is rejected', which matches the behavior enforced by the database unique constraint on `WaitingListEntry`. Relying on database constraints for uniqueness is standard practice and does not constitute a defect unless specific application-level error handling rules exist (which are not in <rules>)."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "b3fa0ac2-bc41-4969-988b-86a623be46ab",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassRegistration",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ce017ddc-628e-4079-be5f-976abf98ea86",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class WaitingListEntry",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "362acbc7-f666-4803-911b-58b386d4f728",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def identifier",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "66f61bf1-c219-40ae-bb42-3baaef8b5cd1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 135,
+          "end_line": 180
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d011332e-e9d0-4e68-ba74-9114a38bbd94",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 19,
+          "end_line": 35
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1c0ca8b5-4e4b-4d1b-a882-1a4145bfcab3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 180,
+          "end_line": 193
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "78eebecf-e206-4eba-b9c2-4e53e167f01e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "UniqueConstraint.*waiting_list",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b8986cd3-189b-46ab-9c04-9432454a5e4a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "store_class_registration|store_waiting_list_entry"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 183.691,
+      "llm_calls": 7,
+      "tool_calls": 8,
+      "input_tokens": 43043,
+      "output_tokens": 4819
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:27:26+00:00"
+}

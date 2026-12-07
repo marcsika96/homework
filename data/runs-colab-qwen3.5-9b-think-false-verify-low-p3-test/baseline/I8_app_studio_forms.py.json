@@ -1,0 +1,24 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 1.409,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3541,
+      "output_tokens": 6
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:54:07+00:00"
+}

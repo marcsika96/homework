@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/external/payment.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/external/payment.py",
+        "line_start": 42,
+        "line_end": 42,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code incorrectly treats 'timeout' as an invalid configuration value and raises ImproperlyConfigured, whereas the docstring implies 'timeout' is a valid mode that should simulate a timeout error. This prevents the mock from functioning correctly when configured for timeout testing.",
+        "fix": "Remove the check for mode not in MOCK_STATUSES or add 'timeout' to MOCK_STATUSES and handle it separately before raising ImproperlyConfigured."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.993,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3737,
+      "output_tokens": 247
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:01+00:00"
+}

@@ -1,0 +1,162 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/evaluations.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 106,
+        "line_end": 107,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "`retrieve_waiting_list` expects an `occurrence` parameter but receives `selected` which is a class record. This will cause a TypeError or incorrect behavior when trying to retrieve the waiting list for a specific occurrence.",
+        "fix": "Change line 106 from `waiting_list = retrieve_waiting_list(selected)` to `waiting_list = retrieve_waiting_list(occurrence)`."
+      }
+    ],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 105,
+        "line_end": 106,
+        "concern": "The function passes `selected` to `retrieve_class_registration_count` but expects it to accept a list and return a dict keyed by pk.",
+        "check": "Case: `retrieve_class_registration_count([selected])[selected.pk]` assumes the function accepts a list of classes and returns a dict. Contract: no docstring visible, but the call pattern suggests this is intended. Layer: database layer should handle this correctly if implemented properly. However, looking at the import from `studio.database.classes`, I need to verify if `retrieve_class_registration_count` actually exists there.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 134,
+        "line_end": 135,
+        "concern": "The function calls `resolve_class_policy([selected], defaults)` but I couldn't verify the signature of this function.",
+        "check": "Case: The call passes a list with one class and defaults. Contract: no docstring visible. Layer: backend layer should handle policy resolution. Without being able to verify the function signature, I cannot confirm if this is correct usage. However, since I couldn't look up `resolve_class_policy`, I need to assume it's implemented correctly based on the call pattern.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/evaluations.py",
+          "line_start": 106,
+          "line_end": 107,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "`retrieve_waiting_list` expects an `occurrence` parameter but receives `selected` which is a class record. This will cause a TypeError or incorrect behavior when trying to retrieve the waiting list for a specific occurrence.",
+          "fix": "Change line 106 from `waiting_list = retrieve_waiting_list(selected)` to `waiting_list = retrieve_waiting_list(occurrence)`."
+        },
+        "supported": true,
+        "reason": "The function `retrieve_waiting_list` is defined with an `occurrence` parameter (from looked-up code in `app/studio/database/bookings.py`), but line 106 passes `selected`, which is a class record obtained from `retrieve_selected_class(occurrence)`. Passing a class record instead of the occurrence instance will result in incorrect behavior when querying the waiting list for that specific time slot."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "03b102f6-3486-4d4a-8e1f-8d88d718150d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_cancellation_window",
+          "directory": "app/studio/backend/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b1f7b0ee-b6d7-44ad-af44-e59810888f9b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_class_capacity",
+          "directory": "app/studio/backend/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "42dd9f96-fdbf-4f8c-b9bf-c976ccb2ed24",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_existing_booking",
+          "directory": "app/studio/backend/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "eb99bf83-f9ce-4169-a6cc-b11d12740d71",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_registration_open",
+          "directory": "app/studio/backend/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "307295d6-4054-424a-85bb-6b4b19c82f02",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_waiting_list",
+          "directory": "app/studio/backend/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6d07b064-2343-4ef6-bdb1-4caddd5148fd",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_booking_records",
+          "directory": "app/studio/database/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "51db0105-c156-49cb-b476-6a2f639f6831",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_class_registration",
+          "directory": "app/studio/database/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fe4aefff-5ddc-47bf-9005-2d6d36243dd2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_waiting_list",
+          "directory": "app/studio/database/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "309e7d61-641a-46e8-b372-b37dcbfeff9f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_class_teacher",
+          "directory": "app/studio/backend/classes"
+        },
+        "status": "budget_exceeded"
+      },
+      {
+        "tool_call_id": "47f3e87d-2af7-410c-b873-26486342c9a4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def resolve_class_policy",
+          "directory": "app/studio/backend/classes"
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 192.072,
+      "llm_calls": 4,
+      "tool_calls": 8,
+      "input_tokens": 22730,
+      "output_tokens": 5262
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:36:53+00:00"
+}

@@ -1,0 +1,95 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/external/payment.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/external/payment.py",
+        "line_start": 38,
+        "line_end": 42,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "When PAYMENT_MOCK_MODE is set to 'timeout', the code raises ImproperlyConfigured instead of PaymentGatewayTimeout because 'timeout' is not in MOCK_STATUSES. The validation should allow 'timeout' and raise PaymentGatewayTimeout at line 40 before this check.",
+        "fix": "Add 'timeout' to MOCK_STATUSES or restructure the validation to handle timeout separately before checking MOCK_STATUSES."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/external/payment.py",
+          "line_start": 38,
+          "line_end": 42,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "When PAYMENT_MOCK_MODE is set to 'timeout', the code raises ImproperlyConfigured instead of PaymentGatewayTimeout because 'timeout' is not in MOCK_STATUSES. The validation should allow 'timeout' and raise PaymentGatewayTimeout at line 40 before this check.",
+          "fix": "Add 'timeout' to MOCK_STATUSES or restructure the validation to handle timeout separately before checking MOCK_STATUSES."
+        },
+        "supported": false,
+        "reason": "Line 39-40 explicitly checks for 'timeout' and raises `PaymentGatewayTimeout` before the validation against `MOCK_STATUSES` at line 41-42. The code correctly handles the 'timeout' mode as intended, so the finding that it raises `ImproperlyConfigured` is incorrect."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "5e8a3ac2-c107-4e05-a40b-5fa38343314d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "PAYMENT_MOCK_MODE|PAYMENT_GATEWAY",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4ca3414b-fdfd-408e-97a3-45b5f6c6a4ed",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/tests/component/payment_gateway/test_mock_payment_gateway.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a397a291-f293-4880-ad87-18aadd9f8171",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "timeout.*mode|PaymentGatewayTimeout",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cce34eeb-8743-425e-ac4d-cb205f3b3c92",
+        "tool_name": "write",
+        "tool_args": {
+          "candidates": [
+            {
+              "line_start": 38,
+              "line_end": 42,
+              "concern": "The validation of PAYMENT_MOCK_MODE doesn't handle the 'timeout' mode correctly.",
+              "check": "Case: when PAYMENT_MOCK_MODE is 'timeout', the code at line 41 checks if mode is in MOCK_STATUSES (which only has 'succeed' and 'decline'), so it raises ImproperlyConfigured instead of PaymentGatewayTimeout. Contract: the docstring says the gateway 'raises PaymentGatewayTimeout when it does not answer in time'. Layer: this validation is within the mock gateway itself, not delegated elsewhere.",
+              "verdict": "defect",
+              "category": "logic",
+              "severity": "high",
+              "explanation": "When PAYMENT_MOCK_MODE is set to 'timeout', the code raises ImproperlyConfigured instead of PaymentGatewayTimeout because 'timeout' is not in MOCK_STATUSES. The validation should allow 'timeout' and raise PaymentGatewayTimeout at line 40 before this check.",
+              "fix": "Add 'timeout' to MOCK_STATUSES or restructure the validation to handle timeout separately before checking MOCK_STATUSES."
+            }
+          ]
+        },
+        "status": "unknown_tool"
+      }
+    ],
+    "stats": {
+      "latency_s": 156.033,
+      "llm_calls": 7,
+      "tool_calls": 4,
+      "input_tokens": 42246,
+      "output_tokens": 4041
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:07:24+00:00"
+}

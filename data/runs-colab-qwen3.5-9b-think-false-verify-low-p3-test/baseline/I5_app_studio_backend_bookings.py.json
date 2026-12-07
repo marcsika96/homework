@@ -1,0 +1,43 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/backend/bookings.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/bookings.py",
+        "line_start": 19,
+        "line_end": 19,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The condition incorrectly adds LATE_REGISTRATION to starts_at instead of subtracting it. This causes registration to close too early (e.g., 15 minutes before class start instead of 10 minutes after). The fix is to use `occurrence.starts_at + LATE_REGISTRATION <= timezone.now()` which correctly checks if the current time has passed the deadline.",
+        "fix": "Change line 19 to: `return occurrence.canceled or (occurrence.starts_at + LATE_REGISTRATION <= timezone.now())`"
+      },
+      {
+        "file": "app/studio/backend/bookings.py",
+        "line_start": 62,
+        "line_end": 62,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The condition incorrectly adds the window to now instead of subtracting it from starts_at. This causes the non-cancellable window to be checked against a future time, allowing cancellations after they should be blocked. The fix is to use `occurrence.starts_at <= timezone.now() + policy.non_cancellable_window` which correctly checks if the current time has passed the cancellation deadline.",
+        "fix": "Change line 62 to: `return occurrence.starts_at <= timezone.now() or (timezone.now() >= occurrence.starts_at - policy.non_cancellable_window)`"
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 21.207,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4167,
+      "output_tokens": 615
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:37+00:00"
+}

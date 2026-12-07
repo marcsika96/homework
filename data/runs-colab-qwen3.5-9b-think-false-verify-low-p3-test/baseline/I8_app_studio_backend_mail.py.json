@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/backend/mail.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 3,
+        "line_end": 4,
+        "concern": "The docstring claims emails are sent only after a transaction commits to prevent leaking non-existent accounts.",
+        "check": "Case: if `deliver_email` is called inside `transaction.on_commit`, it executes when the transaction commits. If the registration creation failed and rolled back, the commit never happens, so no email is sent. Contract: the docstring explicitly states this behavior is intended ('so a rolled-back change never tells anyone...'). Layer: using `on_commit` for side-effects like mailing is a standard pattern to ensure atomicity with data changes.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.249,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3636,
+      "output_tokens": 148
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:49+00:00"
+}

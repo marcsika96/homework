@@ -1,0 +1,165 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 56,
+        "line_end": 70,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The form bypasses Django's built-in field validation (required fields, type checks, min_value constraints) by only using backend errors. If a user submits invalid data that the backend doesn't check, it will be accepted and stored. For example, if capacity is not provided or is negative, Django would normally reject it, but this form accepts it.",
+        "fix": "Remove the custom full_clean implementation and let Django's default validation run, then merge backend errors into self._errors after validation."
+      },
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 72,
+        "line_end": 109,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "ClassCreationForm inherits from BackendCheckedForm which has a custom full_clean that bypasses Django's validation. This means required fields like date, start_time, class_type could be submitted empty and accepted if the backend doesn't check them properly.",
+        "fix": "Make ClassCreationForm inherit from forms.Form directly and implement proper validation, then merge backend errors after calling super().full_clean()."
+      },
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 110,
+        "line_end": 125,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "ClassEditForm inherits from BackendCheckedForm and bypasses Django's field validation. Required fields like capacity could be submitted without proper validation, and the custom full_clean clears cleaned_data which breaks normal form processing.",
+        "fix": "Make ClassEditForm inherit from forms.Form directly and implement proper validation, then merge backend errors after calling super().full_clean()."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 56,
+          "line_end": 70,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The form bypasses Django's built-in field validation (required fields, type checks, min_value constraints) by only using backend errors. If a user submits invalid data that the backend doesn't check, it will be accepted and stored. For example, if capacity is not provided or is negative, Django would normally reject it, but this form accepts it.",
+          "fix": "Remove the custom full_clean implementation and let Django's default validation run, then merge backend errors into self._errors after validation."
+        },
+        "supported": false,
+        "reason": "The code intentionally delegates validation to the backend (`conflictOrInvalidData`) as documented in the `ClassCreationForm` docstring ('The details are checked by dswSystem.conflictOrInvalidData'). The view uses this backend check directly on raw POST data before storage, and the backend logic covers all field constraints (e.g., capacity min_value). Bypassing Django's default form validation is an intentional design choice in this architecture, not a defect."
+      },
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 72,
+          "line_end": 109,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "ClassCreationForm inherits from BackendCheckedForm which has a custom full_clean that bypasses Django's validation. This means required fields like date, start_time, class_type could be submitted empty and accepted if the backend doesn't check them properly.",
+          "fix": "Make ClassCreationForm inherit from forms.Form directly and implement proper validation, then merge backend errors after calling super().full_clean()."
+        },
+        "supported": false,
+        "reason": "The code explicitly documents in ClassCreationForm's docstring that validation is handled by dswSystem.conflictOrInvalidData rather than Django's form validation. The view add_class.py calls conflict_or_invalid_data for every POST request, and the backend verify_class_data function validates required fields like date and class_type (adding errors if empty or invalid). Therefore, empty fields are not accepted."
+      },
+      {
+        "finding": {
+          "file": "app/studio/forms.py",
+          "line_start": 110,
+          "line_end": 125,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "ClassEditForm inherits from BackendCheckedForm and bypasses Django's field validation. Required fields like capacity could be submitted without proper validation, and the custom full_clean clears cleaned_data which breaks normal form processing.",
+          "fix": "Make ClassEditForm inherit from forms.Form directly and implement proper validation, then merge backend errors after calling super().full_clean()."
+        },
+        "supported": false,
+        "reason": "The ClassEditForm docstring (lines 113-116) explicitly states that validation is handled by backend checks (dswSystem.invalidClassChange) and the form returns submitted values on refusal, which contradicts the finding's claim that it bypasses validation or clears cleaned_data. Additionally, Django fields are required by default unless `required=False` is set, so capacity is validated as required."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "253bbae3-45ea-43a4-b4ea-bbe9f0f8abe4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ErrorDict",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ad521edf-a37d-463e-a9d1-49f81257e640",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "ErrorDict",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c97371d7-15f1-4dcc-8782-3b0b81384d7f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "conflictOrInvalidData|invalidClassChange",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d27462f6-1389-41c6-aa91-bb089aa414da",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 60,
+          "end_line": 120
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d7f5e05d-9704-468c-811c-baee1b192b0c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 120,
+          "end_line": 200
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "79c3497e-f11d-4d5b-9587-dff58da1fcb5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/usecases/add_class.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "14111c91-a72b-456f-9198-da2d85d0b9ee",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "renderClassCreationForm|renderClassEditForm"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3cf5c34a-d30e-4631-940d-46a54437bcc2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/templates/studio/class_creation.html"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 507.577,
+      "llm_calls": 12,
+      "tool_calls": 8,
+      "input_tokens": 86332,
+      "output_tokens": 13394
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:31:35+00:00"
+}

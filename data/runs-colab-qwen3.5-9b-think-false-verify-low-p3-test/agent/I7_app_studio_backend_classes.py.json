@@ -1,0 +1,168 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/backend/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 405,
+        "line_end": 405,
+        "category": "error-handling",
+        "severity": "medium",
+        "explanation": "The code accesses `occurrences[0]` without checking if the list is empty first. If called with an empty list (e.g., when no occurrences match some criteria), it will crash with an IndexError.",
+        "fix": "Add a check at the beginning: `if not occurrences: return {}` before accessing occurrences[0]."
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 374,
+        "line_end": 374,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The check `change.new_start <= timezone.now()` compares a naive datetime (from _local_start which returns aware datetime) with timezone.now() which returns an aware datetime in the server's timezone. This can cause incorrect validation when the server timezone differs from the studio timezone.",
+        "fix": "Use `timezone.localtime(change.new_start) <= timezone.localtime(timezone.now())` to compare both times in the same timezone."
+      },
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 308,
+        "line_end": 308,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "ChangeScope.values returns a list of tuples like [('occurrence', 'This class only'), ('following', 'This class and all later classes of the series')], not just the string values. The check `scope in ChangeScope.values` will always be False for valid scope strings, causing valid inputs to be rejected.",
+        "fix": "Change to `scope in [c[0] for c in ChangeScope.values]` or better, use `scope in ChangeScope` which checks against the class itself."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/backend/classes.py",
+          "line_start": 308,
+          "line_end": 308,
+          "category": "validation",
+          "severity": "medium",
+          "explanation": "ChangeScope.values returns a list of tuples like [('occurrence', 'This class only'), ('following', 'This class and all later classes of the series')], not just the string values. The check `scope in ChangeScope.values` will always be False for valid scope strings, causing valid inputs to be rejected.",
+          "fix": "Change to `scope in [c[0] for c in ChangeScope.values]` or better, use `scope in ChangeScope` which checks against the class itself."
+        },
+        "supported": false,
+        "reason": "Django's TextChoices .values property returns just the values (not tuples), so checking scope in ChangeScope.values works correctly for string values like 'occurrence'. The finding's claim that it returns tuples is incorrect based on Django's standard behavior."
+      },
+      {
+        "finding": {
+          "file": "app/studio/backend/classes.py",
+          "line_start": 374,
+          "line_end": 374,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The check `change.new_start <= timezone.now()` compares a naive datetime (from _local_start which returns aware datetime) with timezone.now() which returns an aware datetime in the server's timezone. This can cause incorrect validation when the server timezone differs from the studio timezone.",
+          "fix": "Use `timezone.localtime(change.new_start) <= timezone.localtime(timezone.now())` to compare both times in the same timezone."
+        },
+        "supported": false,
+        "reason": "The code compares two aware datetimes in the same timezone (Europe/Budapest), as enforced by the project rules and Django's `timezone.now()` behavior. The finding's explanation contains a contradiction ('naive' vs 'aware') and assumes a timezone mismatch that does not occur with the configured settings."
+      },
+      {
+        "finding": {
+          "file": "app/studio/backend/classes.py",
+          "line_start": 405,
+          "line_end": 405,
+          "category": "error-handling",
+          "severity": "medium",
+          "explanation": "The code accesses `occurrences[0]` without checking if the list is empty first. If called with an empty list (e.g., when no occurrences match some criteria), it will crash with an IndexError.",
+          "fix": "Add a check at the beginning: `if not occurrences: return {}` before accessing occurrences[0]."
+        },
+        "supported": true,
+        "reason": "The function `verify_rescheduling_notice` at line 405 accesses `occurrences[0]` without checking if the list or queryset is empty first. If no occurrences match the criteria (e.g., an empty queryset), this will raise an `IndexError`. While other parts of the file handle invalid conditions with early returns (e.g., lines 389-390), this function lacks such a check, making it vulnerable to crashes on empty input."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "40147810-2711-451b-b4b1-74b5f413d19f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ChangeScope",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a9ad8605-817a-47c2-b5dc-331adae9556b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def _local_date",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "040da46d-e254-4c28-99da-3f2843ec9275",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def _time_of_day",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e91d48a7-201e-452e-ac0c-21c13b09adc6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def _local_start",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "217dae7e-1de9-4498-aef1-c734da75c21c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def _whole_number",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fabe9309-2b2d-4154-b372-ed552c2a6d1f",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 24,
+          "end_line": 35
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ca51ba86-c1e2-4925-b30c-95df7d27a0bc",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 82,
+          "end_line": 120
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b127139a-a9b3-40e4-a67b-bfd808abeaac",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verifyClassChangeData|verify_class_change_data",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 535.809,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 39703,
+      "output_tokens": 14551
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:15:53+00:00"
+}

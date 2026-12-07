@@ -1,0 +1,112 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/usecases/teacher_approval.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 39,
+        "line_end": 41,
+        "concern": "The logic calls teacher_request_rejected which returns verify_teacher_request_decision(decision), but the code treats any truthy return as 'reject' path, while the docstring says neither refusal changes anything.",
+        "check": "Case: if decision='approve', what does verify_teacher_request_decision return? Contract: the docstring of teacher_request_rejected says it evaluates whether the request was rejected. Layer: this is business logic in the use case.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "18e1b2ee-3c13-46aa-a057-a739038a214b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def teacher_request_rejected",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "067dedf3-0033-4991-801d-04edb4ff9d72",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def reject_teacher_request",
+          "directory": "app/studio/system/transactions"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4c9cd2f6-201c-4ff4-9220-3290d666d880",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def create_teacher_account",
+          "directory": "app/studio/system/transactions"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "635c2983-bd3e-412c-9b13-53dc5b58a3e5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 270,
+          "end_line": 290
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e4e59640-2c7e-4f6b-88ca-14fe02932d5a",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 264,
+          "end_line": 310
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e94936e4-d054-485f-9c41-9d2c6a2a906e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_teacher_request_decision",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a9da1d7c-edf8-4226-8d60-b37ad6c98d0a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verify_teacher_request_decision",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c6bb3749-c4f0-4d7f-8372-89eff051c0d1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 38.192,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 36184,
+      "output_tokens": 789
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T16:10:04+00:00"
+}

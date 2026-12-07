@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/database/passes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 41,
+        "line_end": 41,
+        "concern": "The function retrieves a pass type by ID but does not handle the case where the object is not found.",
+        "check": "Case: calling retrieve_selected_pass_type with an invalid or deleted pass_type_id. Code: it calls .get(pk=...) which raises PassType.DoesNotExist if no match exists, then unpacks the result into [pass_type]. Contract: the docstring explicitly says 'Raises PassType.DoesNotExist for a pass type that does not exist'. Layer: raising the exception is the intended behavior per contract.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.271,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 5410,
+      "output_tokens": 142
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:49:52+00:00"
+}

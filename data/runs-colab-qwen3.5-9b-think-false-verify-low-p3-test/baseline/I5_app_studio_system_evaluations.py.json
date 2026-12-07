@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/evaluations.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 9,
+        "line_end": 15,
+        "concern": "The file imports several verification functions from `studio.backend.bookings` that are not used anywhere in the visible code.",
+        "check": "Case: The imported names (`verify_cancellation_window`, `verify_class_capacity`, etc.) appear in the import list but no call to them exists in the added lines or the surrounding context. Contract: No docstring claims these must be called here; they might be intended for future use or moved elsewhere. Layer: Importing unused functions is not a rule violation, though it is noisy.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 7.094,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4966,
+      "output_tokens": 143
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:37+00:00"
+}

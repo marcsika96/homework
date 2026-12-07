@@ -1,0 +1,69 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/database/passes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 13,
+        "line_end": 20,
+        "concern": "The import statement adds `ClassRegistration` and `TicketLock` models.",
+        "check": "Case: The code uses these models in functions like `lock_pass_ticket`, `convert_waiting_list_lock`, and `return_pass_ticket`. Contract: No docstring or comment forbids importing these specific models. Layer: Importing models is standard practice; no rule places this check elsewhere.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 106,
+        "line_end": 115,
+        "concern": "`lock_pass_ticket` now creates a `TicketLock` without checking if the pass record is valid or locked.",
+        "check": "Case: Calling with an invalid `pass_record` would create a lock on a non-existent or already-locked ticket. Contract: The docstring does not specify that the caller must validate the pass record first, but creating a lock without validation risks data integrity. Layer: Access control and input validation are typically handled at the endpoint layer, but database-level consistency checks should exist.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 118,
+        "line_end": 125,
+        "concern": "`convert_waiting_list_lock` updates `TicketLock` records without verifying that the entry being converted is still valid.",
+        "check": "Case: If the waiting-list entry has been deleted or expired, updating its lock would be incorrect. Contract: The docstring does not specify that the caller must validate the entry's validity. Layer: Input validation should occur at the endpoint layer, but this function lacks internal checks for data consistency.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 128,
+        "line_end": 142,
+        "concern": "`return_pass_ticket` deletes `TicketLock` records based on the holder type without verifying that the lock exists or is valid.",
+        "check": "Case: If the lock does not exist or has already been deleted, calling this function would have no effect, which is acceptable. However, if the lock was deleted externally, this could lead to inconsistent state. Contract: The docstring mentions that a removed holder takes its lock with it, so deleting based on the holder type is intentional. Layer: No rule requires additional checks here.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 20.677,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4165,
+      "output_tokens": 587
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:20+00:00"
+}

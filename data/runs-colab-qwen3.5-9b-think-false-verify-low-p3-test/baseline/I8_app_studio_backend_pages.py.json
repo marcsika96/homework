@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 19,
+        "line_end": 25,
+        "concern": "The file imports `RegistrationForm` from `studio.forms`, but this form is not used anywhere in the visible code.",
+        "check": "Case: The import statement adds a name to the module namespace. Contract: No docstring or comment claims this import is required for functionality; it is simply unused. Layer: Unused imports are allowed by the rules (which focus on authorization, validation, etc.).",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.131,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4514,
+      "output_tokens": 120
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:55+00:00"
+}

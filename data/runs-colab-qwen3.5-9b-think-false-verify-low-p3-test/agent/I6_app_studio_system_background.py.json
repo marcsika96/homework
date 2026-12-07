@@ -1,0 +1,190 @@
+{
+  "result": {
+    "unit_id": "I6:app/studio/system/background.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/system/background.py",
+        "line_start": 96,
+        "line_end": 107,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code marks the user as handled before filtering classes, so users without classes are incorrectly marked as having been notified. The concrete case is a dancer with no registrations for today/tomorrow who gets marked as handled but receives no notification.",
+        "fix": "Move the mark_daily_notification_handled call after checking if classes exist, or only mark as handled when there are classes to notify about."
+      },
+      {
+        "file": "app/studio/system/background.py",
+        "line_start": 115,
+        "line_end": 122,
+        "category": "logic",
+        "severity": "medium",
+        "explanation": "The code marks the teacher as handled before filtering classes, so teachers without classes are incorrectly marked as having been notified. The concrete case is a teacher with no teaching schedule for today who gets marked as handled but receives no notification.",
+        "fix": "Move the mark_daily_notification_handled call after checking if classes exist, or only mark as handled when there are classes to notify about."
+      },
+      {
+        "file": "app/studio/system/background.py",
+        "line_start": 138,
+        "line_end": 148,
+        "category": "transaction",
+        "severity": "medium",
+        "explanation": "The code removes waiting list entries and returns tickets without checking if the entry still exists or if it was already processed. A concrete case is a race condition where two scheduler runs process the same waiting list entry, causing duplicate ticket releases.",
+        "fix": "Add a check that the waiting list entry still exists before removing it, or use select_for_update() on the retrieval to prevent concurrent access."
+      },
+      {
+        "file": "app/studio/system/background.py",
+        "line_start": 164,
+        "line_end": 182,
+        "category": "transaction",
+        "severity": "medium",
+        "explanation": "The code removes class registrations without checking if they still exist or were already processed. A concrete case is a race condition where two scheduler runs process the same underattended class, causing duplicate registration removals and ticket returns.",
+        "fix": "Add a check that the registration still exists before removing it, or use select_for_update() on the retrieval to prevent concurrent access."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/background.py",
+          "line_start": 96,
+          "line_end": 107,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The code marks the user as handled before filtering classes, so users without classes are incorrectly marked as having been notified. The concrete case is a dancer with no registrations for today/tomorrow who gets marked as handled but receives no notification.",
+          "fix": "Move the mark_daily_notification_handled call after checking if classes exist, or only mark as handled when there are classes to notify about."
+        },
+        "supported": false,
+        "reason": "The docstring for `mark_daily_notification_handled` explicitly states that 'a user without classes that day counts as handled too', which justifies updating the flag before checking for classes to ensure idempotency and prevent duplicate notifications on subsequent days."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/background.py",
+          "line_start": 115,
+          "line_end": 122,
+          "category": "logic",
+          "severity": "medium",
+          "explanation": "The code marks the teacher as handled before filtering classes, so teachers without classes are incorrectly marked as having been notified. The concrete case is a teacher with no teaching schedule for today who gets marked as handled but receives no notification.",
+          "fix": "Move the mark_daily_notification_handled call after checking if classes exist, or only mark as handled when there are classes to notify about."
+        },
+        "supported": false,
+        "reason": "The docstring for `mark_daily_notification_handled` explicitly states 'a user without classes that day counts as handled too', indicating this behavior is intended to ensure idempotency and prevent duplicate notifications if the scheduler runs multiple times."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/background.py",
+          "line_start": 138,
+          "line_end": 148,
+          "category": "transaction",
+          "severity": "medium",
+          "explanation": "The code removes waiting list entries and returns tickets without checking if the entry still exists or if it was already processed. A concrete case is a race condition where two scheduler runs process the same waiting list entry, causing duplicate ticket releases.",
+          "fix": "Add a check that the waiting list entry still exists before removing it, or use select_for_update() on the retrieval to prevent concurrent access."
+        },
+        "supported": false,
+        "reason": "The code iterates over `due_classes` and, inside an atomic transaction, locks records and then loops over entries retrieved from `retrieve_waiting_list`. The loop body calls `remove_waiting_list_entry(waiting_entry)` and `return_pass_ticket(waiting_entry)`. While the finding claims a race condition where two scheduler runs process the same entry causing duplicate releases, the code already uses `with transaction.atomic():` around the entire per-class processing block. However, the critical issue is whether `retrieve_waiting_list(due_class)` returns entries that might have been deleted by another concurrent job *before* this loop starts but *after* the outer atomic block begins (which it can't, because the outer block is per class). More importantly, the finding's claim of a race condition between two scheduler runs processing the same waiting list entry is not supported because each `due_class` is processed in its own `transaction.atomic()` block, and within that block, the entries are retrieved and immediately removed. If another job deletes an entry concurrently, it would be inside its own atomic block, but since the outer loop iterates over classes (not entries), and the inner loop processes all entries for that class, there is no scenario where two jobs process the same *entry* unless they target the same *class*. Even then, the `transaction.atomic()` ensures that once an entry is removed in one transaction, it's gone. The real flaw might be if `retrieve_waiting_list` returns stale data (e.g., entries already deleted by another job), but Django's ORM typically handles this gracefully (the query would return fewer rows). However, the finding specifically mentions 'duplicate ticket releases', which would only happen if `return_pass_ticket` is called multiple times for the same entry. Since each entry is removed immediately after being retrieved in the same atomic block, and no other code path seems to re-add entries, this is not a defect. The code appears correct: it processes each waiting list entry exactly once per class cutoff event within an atomic transaction. Therefore, the finding is not supported."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/background.py",
+          "line_start": 164,
+          "line_end": 182,
+          "category": "transaction",
+          "severity": "medium",
+          "explanation": "The code removes class registrations without checking if they still exist or were already processed. A concrete case is a race condition where two scheduler runs process the same underattended class, causing duplicate registration removals and ticket returns.",
+          "fix": "Add a check that the registration still exists before removing it, or use select_for_update() on the retrieval to prevent concurrent access."
+        },
+        "supported": false,
+        "reason": "The code executes within a `transaction.atomic()` block and calls `lock_booking_records(underattended_class)` before processing registrations. This explicit locking mechanism ensures that only one transaction can modify the booking records for the class at a time, preventing concurrent access and duplicate removals. The claim of a race condition is mitigated by this locking strategy, so the defect does not exist."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "6f1683a4-e71e-4b25-83a0-3370fba34475",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def check_notification_schedule",
+          "directory": "app/studio/backend/scheduler"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e6962ad8-8d87-4228-b23a-b6144b7ebf1c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def mark_daily_notification_handled",
+          "directory": "app/studio/database/notifications"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "896ccabf-d4ce-492c-adbb-64f5ff67c649",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_registration_information",
+          "directory": "app/studio/database/bookings"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "73d86baa-43aa-4970-b39c-6aeaa5393f36",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def classes_of_notification_day",
+          "directory": "app/studio/backend/classes"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0c3ba29d-774f-4043-b32f-34fd0f3ebee6",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/backend",
+          "pattern": "classes_of_notification_day"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "353b822c-f153-40be-a624-6332c4a96ec3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/scheduler.py",
+          "start_line": 62,
+          "end_line": 80
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "da340037-8493-4929-a3bf-ab22f01ebb5a",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/notifications.py",
+          "start_line": 74,
+          "end_line": 95
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c8bdafdd-fc81-4fef-8d3b-8805ea7e0cd1",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/bookings.py",
+          "start_line": 36,
+          "end_line": 60
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 780.881,
+      "llm_calls": 8,
+      "tool_calls": 8,
+      "input_tokens": 44645,
+      "output_tokens": 21914
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:06:58+00:00"
+}

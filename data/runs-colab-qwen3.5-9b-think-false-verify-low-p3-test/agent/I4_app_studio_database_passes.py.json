@@ -1,0 +1,142 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/database/passes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/database/passes.py",
+        "line_start": 40,
+        "line_end": 41,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The code calls selected.get(pk=pass_type_id) which raises KeyError if no match is found, but the docstring promises PassType.DoesNotExist. This breaks the documented contract and could crash the application with an unexpected exception type.",
+        "fix": "Use .get() with explicit handling: pass_type = selected.get(pk=pass_type_id); if not pass_type or not pass_type.is_offered: raise PassType.DoesNotExist(...)"
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/database/passes.py",
+          "line_start": 40,
+          "line_end": 41,
+          "category": "error-handling",
+          "severity": "high",
+          "explanation": "The code calls selected.get(pk=pass_type_id) which raises KeyError if no match is found, but the docstring promises PassType.DoesNotExist. This breaks the documented contract and could crash the application with an unexpected exception type.",
+          "fix": "Use .get() with explicit handling: pass_type = selected.get(pk=pass_type_id); if not pass_type or not pass_type.is_offered: raise PassType.DoesNotExist(...)"
+        },
+        "supported": false,
+        "reason": "The finding claims that `selected.get(pk=pass_type_id)` raises `KeyError` if no match is found, but in Django ORM, `.get()` on a QuerySet raises `DoesNotExist` (specifically `PassType.DoesNotExist`) when no object matches the filter. The docstring correctly promises `PassType.DoesNotExist`, and the actual behavior matches this promise. Therefore, the code does not have the defect described."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "e20ff156-0f4e-4c35-9ec3-a542df1050a9",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/models",
+          "pattern": "class PassType"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b035532d-e039-4344-8b85-dbbe119d47a0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/models",
+          "pattern": "class Purchase"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "61366086-6400-4eb2-8fa1-981ce8ec9f8c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/models",
+          "pattern": "class PassHistoryEntry"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "87c3c92b-f9f1-43ad-9fd2-5d4906baf7d5",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 25,
+          "end_line": 80
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8d750280-321d-4f30-b9c1-b6ca44eec6be",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 97,
+          "end_line": 150
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a0b62ed8-0cbf-4a73-9c37-7706c304e7c0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/passes.py",
+          "start_line": 221,
+          "end_line": 260
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a56f2fff-740f-4440-bdaa-c813ef67bda4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio/external/payment",
+          "pattern": "SUCCEEDED"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4d86c415-d551-4ec3-95c6-2ab9c0f426c0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "retrieve_selected_pass_type\\("
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "8ed22270-6d58-4d93-886a-a2232f5b8467",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "store_pending_purchase\\("
+        },
+        "status": "budget_exceeded"
+      },
+      {
+        "tool_call_id": "e2f830bf-d211-466c-8a27-dd278d4b260d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "directory": "app/studio",
+          "pattern": "store_purchased_pass\\("
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 108.203,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 48013,
+      "output_tokens": 2461
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:04:48+00:00"
+}

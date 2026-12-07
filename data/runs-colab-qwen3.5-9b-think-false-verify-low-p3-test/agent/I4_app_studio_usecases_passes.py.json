@@ -1,0 +1,148 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/usecases/passes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/usecases/passes.py",
+        "line_start": 46,
+        "line_end": 47,
+        "category": "error-handling",
+        "severity": "medium",
+        "explanation": "The except IntegrityError block assumes all integrity errors mean a duplicate purchase_request_key, but IntegrityError could also be raised by other database constraint violations (e.g., foreign key constraints). This could mask real data corruption issues. The fix should either catch specific exceptions or log the error for investigation.",
+        "fix": ""
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/usecases/passes.py",
+        "line_start": 44,
+        "line_end": 45,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The code catches PassType.DoesNotExist from process_payment and returns a 400 error, but this exception is raised when the pass type is not offered (invalid state), which should be handled as an invalid input. However, looking at line 31's comment about payment running outside any transaction and the docstring of retrieve_selected_pass_type, this exception handling might be intentional to reject non-offered pass types. But the real issue is that process_payment calls retrieve_selected_pass_type inside a transaction.atomic() block, so catching PassType.DoesNotExist here would mean the purchase was never stored - which is correct behavior for rejecting invalid pass types. Actually, re-reading: the exception IS raised when pass type doesn't exist or isn't offered, and returning 400 is appropriate. This is not a defect.",
+        "fix": ""
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/usecases/passes.py",
+          "line_start": 44,
+          "line_end": 45,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The code catches PassType.DoesNotExist from process_payment and returns a 400 error, but this exception is raised when the pass type is not offered (invalid state), which should be handled as an invalid input. However, looking at line 31's comment about payment running outside any transaction and the docstring of retrieve_selected_pass_type, this exception handling might be intentional to reject non-offered pass types. But the real issue is that process_payment calls retrieve_selected_pass_type inside a transaction.atomic() block, so catching PassType.DoesNotExist here would mean the purchase was never stored - which is correct behavior for rejecting invalid pass types. Actually, re-reading: the exception IS raised when pass type doesn't exist or isn't offered, and returning 400 is appropriate. This is not a defect.",
+          "fix": ""
+        },
+        "supported": false,
+        "reason": "The code calls retrieve_selected_pass_type before entering the transaction.atomic() block in process_payment (line 68 vs line 69), so catching PassType.DoesNotExist does not risk losing any stored purchase data. Returning HttpResponseBadRequest is appropriate for an invalid pass type ID. The finding's claim that it is called inside the atomic block is incorrect based on the code structure."
+      },
+      {
+        "finding": {
+          "file": "app/studio/usecases/passes.py",
+          "line_start": 46,
+          "line_end": 47,
+          "category": "error-handling",
+          "severity": "medium",
+          "explanation": "The except IntegrityError block assumes all integrity errors mean a duplicate purchase_request_key, but IntegrityError could also be raised by other database constraint violations (e.g., foreign key constraints). This could mask real data corruption issues. The fix should either catch specific exceptions or log the error for investigation.",
+          "fix": ""
+        },
+        "supported": true,
+        "reason": "The `except IntegrityError` block treats all database constraint violations as a duplicate purchase request. Django's `IntegrityError` covers unique constraints (like the key) but also foreign key and check constraints. If an FK constraint fails (e.g., user deleted), treating it as 'already submitted' is incorrect behavior and masks the underlying data issue."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "c6477fd8-49a2-4613-8a47-85254515cbb4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class PurchaseForm",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b7d42a0b-0c6f-4075-9929-f9fbab8acfec",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/forms.py",
+          "start_line": 106,
+          "end_line": 140
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fc5b4ec8-e6f5-4dbe-9994-68b13d464ef8",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def process_payment",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "89eb1c46-6427-4067-8e85-6ea352dfa2c4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 59,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ea499140-85c7-46cd-890f-94594134286f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_selected_pass_type",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b2ab1962-43d1-4b26-a108-43f06d53a882",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/passes.py",
+          "start_line": 33,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c6d7e15d-0d16-4c49-b8a4-5eebecdbe917",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def store_pending_purchase",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "b1383bb7-b60d-4009-8bc8-f55481522e1b",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/passes.py",
+          "start_line": 133,
+          "end_line": 160
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 335.623,
+      "llm_calls": 11,
+      "tool_calls": 8,
+      "input_tokens": 63446,
+      "output_tokens": 9081
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:13:51+00:00"
+}

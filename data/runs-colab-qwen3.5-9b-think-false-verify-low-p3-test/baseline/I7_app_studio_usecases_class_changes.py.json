@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/usecases/class_changes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 36,
+        "line_end": 37,
+        "concern": "The check for a started class uses `started_is_selectable=False` for edit, but the docstring says an occurrence that has started is no longer selectable.",
+        "check": "Case: if a class has started, `occurrence.starts_at <= timezone.now()` is True. With `started_is_selectable=False`, the condition becomes `not False and True`, which is True, raising 404 as intended. Contract: the docstring says such classes are stale targets. Layer: this is input validation for the edit endpoint.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.851,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4313,
+      "output_tokens": 148
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:32+00:00"
+}

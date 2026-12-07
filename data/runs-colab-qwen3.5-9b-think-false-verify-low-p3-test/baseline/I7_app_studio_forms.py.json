@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/forms.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/forms.py",
+        "line_start": 59,
+        "line_end": 69,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The method unconditionally sets `self.cleaned_data = {}`, which discards any valid form data that was parsed in `__init__`. This breaks the standard Django form contract where `cleaned_data` holds the validated values after a successful submission.",
+        "fix": "Remove the line `self.cleaned_data = {}` or conditionally set it only if validation failed."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.541,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4092,
+      "output_tokens": 204
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:07+00:00"
+}

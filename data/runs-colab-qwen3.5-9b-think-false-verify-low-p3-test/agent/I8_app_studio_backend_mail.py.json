@@ -1,0 +1,95 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/backend/mail.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "a0e5d3d5-11db-45d6-901b-e4a0eecbed75",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def deliver_email",
+          "directory": "app/studio/external"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e3ea452f-7916-422e-bb92-1fbe264168e2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/external/mail.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7dddcb01-e2e6-4656-a55e-1cee378d5628",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "stack rule",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "396f9f20-eb54-46ed-a6c4-5b33e8cce936",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "af895c32-83bf-4c34-9935-8b75311c9b9b",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/transactions.py",
+          "start_line": 200,
+          "end_line": 300
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cd8b5fac-5084-4ba4-a905-46f8c0ddb14c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/tests/component/backend/test_mail.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "53f3dd0f-0b39-40fc-832f-a47281979f61",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Registration",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "3d65290e-8a0f-4673-b900-559a93bdba2a",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class.*Registration",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 51.054,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 74817,
+      "output_tokens": 731
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:48:39+00:00"
+}

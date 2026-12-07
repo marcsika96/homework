@@ -1,0 +1,178 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/usecases/class_changes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/usecases/class_changes.py",
+        "line_start": 80,
+        "line_end": 80,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The cancel_class endpoint incorrectly allows cancellation of classes that have already started. The condition should reject started classes for both edit and cancel operations, but cancel passes True to started_is_selectable which means started classes are not rejected.",
+        "fix": "Change line 80 to `require_selectable_class(occurrence_id, started_is_selectable=False)` so that started classes are rejected for cancellation as well."
+      }
+    ],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 36,
+        "line_end": 37,
+        "concern": "The condition checks `occurrence.canceled` but `retrieve_selected_class` may raise 404 for non-existent classes before this check runs.",
+        "check": "Case: a request with an occurrence_id that doesn't exist would call retrieve_selected_class which raises Http404, so the canceled check never runs. Contract: the docstring says 'A class that does not exist is a stale target and answers 404', so raising 404 is intended. Layer: this is correct error handling.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 55,
+        "line_end": 58,
+        "concern": "The docstring continuation appears malformed with text after the closing triple quotes.",
+        "check": "Case: reading lines 54-58 shows the docstring ends at line 54 but text continues on lines 55-58 without proper formatting. Contract: this is a documentation issue, not affecting behavior. Layer: style issue only.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 61,
+        "line_end": 61,
+        "concern": "The edit_class endpoint calls require_selectable_class with started_is_selectable=False but the docstring says 'an occurrence that has started (edit) is no longer selectable'.",
+        "check": "Case: for an edit request, if a class has started, it should return 404. The code passes False to started_is_selectable, meaning the condition `not started_is_selectable` becomes True, so started classes are correctly rejected. Contract: the helper docstring says 'for an edit a class that has started, is a stale target'. Layer: this matches the intended behavior.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/usecases/class_changes.py",
+          "line_start": 80,
+          "line_end": 80,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The cancel_class endpoint incorrectly allows cancellation of classes that have already started. The condition should reject started classes for both edit and cancel operations, but cancel passes True to started_is_selectable which means started classes are not rejected.",
+          "fix": "Change line 80 to `require_selectable_class(occurrence_id, started_is_selectable=False)` so that started classes are rejected for cancellation as well."
+        },
+        "supported": true,
+        "reason": "Line 80 passes `started_is_selectable=True` to `require_selectable_class`, while the edit view at line 61 uses `False`. This allows cancellation of classes that have already started, which is inconsistent with the edit logic and standard business rules for class management (classes should not be cancelled once started)."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "8cc6061a-9fd8-4f84-bd9c-eaa87d2a4e08",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_selected_class",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "005fe219-f205-425b-83d4-081693483371",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ChangeScope",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "85887943-c82f-4ac5-bc6a-697f188e9d94",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def not_class_teacher",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "910ad607-7952-4386-a009-faf7b434f5d4",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def within_cancellation_window",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d9f3d52d-a090-4b20-a100-11824ec108c0",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def invalid_class_change",
+          "directory": "app/studio/system/evaluations"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1e3da01b-621d-4c04-8830-e77d044a848c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 79,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7a6f83b3-2866-45d1-b8d7-641005fff900",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 24,
+          "end_line": 35
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c1ece55c-1f6b-4412-92b7-39e99c44e970",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 141,
+          "end_line": 160
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7511b0b3-00bb-4ead-9112-d58c87d09450",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 152,
+          "end_line": 170
+        },
+        "status": "budget_exceeded"
+      },
+      {
+        "tool_call_id": "c0ef2efa-7f9a-4ac4-adcb-c506407ba32a",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 264,
+          "end_line": 285
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 191.678,
+      "llm_calls": 4,
+      "tool_calls": 8,
+      "input_tokens": 22292,
+      "output_tokens": 5044
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:46:53+00:00"
+}

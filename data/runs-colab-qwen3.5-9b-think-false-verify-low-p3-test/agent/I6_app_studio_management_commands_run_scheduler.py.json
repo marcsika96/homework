@@ -1,0 +1,100 @@
+{
+  "result": {
+    "unit_id": "I6:app/studio/management/commands/run_scheduler.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "c143cddd-1eef-4664-9efa-5f32ea51a42e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "^JOBS\\s*=",
+          "directory": "app/studio/management/commands"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9af41df5-9ab4-41e7-a9ea-9df734271dae",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/management/commands/run_jobs.py",
+          "start_line": 20,
+          "end_line": 40
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "658cad3a-83bb-49ff-8d94-611209c3afde",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/management/commands/run_jobs.py",
+          "start_line": 40,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "16023d65-df99-459a-afcf-85400e3e9201",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def prepare_waiting_list_cutoff_notifications",
+          "directory": "app/studio/management/commands"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5f860c7a-6edc-4624-b276-9011266d0b00",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def prepare_waiting_list_cutoff_notifications",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ff499e43-e414-47c2-9bd5-1328d07b964e",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/background.py",
+          "start_line": 120,
+          "end_line": 145
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "56e6d0fd-1d82-471f-8bba-ceb17f5e3ac5",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def prepare_class_cancellation_notifications",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "d69bc903-23e2-491b-97b9-efc71b8efe16",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "logging\\.getLogger",
+          "directory": "app/studio/management/commands"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 58.123,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 50027,
+      "output_tokens": 1377
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:53:57+00:00"
+}

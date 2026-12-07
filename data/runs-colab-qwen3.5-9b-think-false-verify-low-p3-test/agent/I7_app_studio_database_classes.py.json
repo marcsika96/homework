@@ -1,0 +1,113 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/database/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 146,
+        "line_end": 154,
+        "concern": "The retrieve_affected_occurrences function may return occurrences that should not be included when scope is FOLLOWING.",
+        "check": "Case: when scope is ChangeScope.FOLLOWING, the code filters for later occurrences with starts_at__gt and canceled_at__isnull=True. Contract: the docstring says only FOLLOWING adds later occurrences which are not canceled. Layer: this is database logic that should be correct. However, the filter uses starts_at__gt which excludes occurrences starting at the same time, but the docstring says 'all later occurrences' - need to verify if this is intended behavior.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "3cdc3c0e-32e6-4b0e-8247-fb1dc861c41e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ChangeScope",
+          "directory": "studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1be5b930-5579-46a7-8ec9-ec9fd4eb433c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/classes.py",
+          "start_line": 24,
+          "end_line": 35
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "9ff22c0e-98c3-4946-bd56-f8fbdf5592f2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_selected_class",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ed42976a-8ee3-4006-9864-1c7e0601495d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 79,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e03cf2a0-5e19-48e6-b744-557fdc81d022",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def _with_series",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e733b9be-9cda-4bb4-9093-a9d9e64dc3ed",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/classes.py",
+          "start_line": 38,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5819823f-1f67-472f-9c25-306d6fa64780",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class ClassOccurrence",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7ff36a0d-49b9-4bee-8fbb-828b4bb41bf4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 61,
+          "end_line": 90
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 42.363,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 58395,
+      "output_tokens": 771
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:23:07+00:00"
+}

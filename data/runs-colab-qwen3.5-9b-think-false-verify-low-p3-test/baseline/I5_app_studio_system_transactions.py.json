@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/transactions.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 82,
+        "line_end": 84,
+        "concern": "The function retrieves a registration without checking if it exists before trying to use it, but then checks for None and raises 404.",
+        "check": "Case: If `retrieve_class_registration` returns None (no registration found), the code raises Http404. Contract: The docstring says 'A dancer without a registration... answers 404', so this behavior is intended. Layer: Access control/authorization checks are handled elsewhere, but this specific check for existence is correct here.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.439,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4377,
+      "output_tokens": 140
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:49+00:00"
+}

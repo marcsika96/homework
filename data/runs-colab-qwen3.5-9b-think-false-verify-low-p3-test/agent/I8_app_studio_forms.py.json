@@ -1,0 +1,113 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/forms.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 146,
+        "line_end": 146,
+        "concern": "The role field allows users to select 'teacher' without any immediate validation that they have approval.",
+        "check": "Case: a user submits the form with role='teacher'. Contract: the docstring says details are checked by dswSystem.invalidRegistrationDetails, which calls verify_registration_data that checks if role is in REGISTRABLE_ROLES. Layer: the backend validation layer handles this check, so the form itself doesn't need to restrict choices.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "fbfaa1c2-c844-4ef1-98a0-407dddf621de",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "invalidRegistrationDetails",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0dfcecdd-607e-4c5e-98ba-b4aa13992d32",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 205,
+          "end_line": 240
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2b167897-6107-42f0-94de-381d1eb1c1c5",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verify_registration_data",
+          "directory": "app/studio/system"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6c42a2e6-9191-430e-b0e8-c021b3ab00c4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dc4a93bc-e361-45f8-a6d7-2b099edd2735",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_requested_role",
+          "directory": "app/studio/backend/accounts.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "99fe6038-d99a-4707-b183-9958ed0868e4",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/accounts.py",
+          "start_line": 75,
+          "end_line": 120
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "731f8f7d-7b2b-44de-ba72-434141e4946f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_registration_data",
+          "directory": "app/studio/backend/accounts.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "11b74a85-50cf-43ee-8fd1-b92ba9c873da",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/accounts.py",
+          "start_line": 38,
+          "end_line": 75
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 40.396,
+      "llm_calls": 9,
+      "tool_calls": 8,
+      "input_tokens": 54602,
+      "output_tokens": 814
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:55:52+00:00"
+}

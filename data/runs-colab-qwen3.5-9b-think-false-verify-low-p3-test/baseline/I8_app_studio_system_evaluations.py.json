@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/system/evaluations.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 40,
+        "line_end": 40,
+        "concern": "The import `retrieve_pending_registration` is added from `studio.database.accounts`, but the file already imports `retrieve_pending_registration` from `studio.database.bookings` (implied by context or existing code not fully shown, but the change adds a duplicate import path for the same logical concept if it exists, or introduces a new dependency that might be misplaced).",
+        "check": "Case: If `retrieve_pending_registration` is meant to be used, checking which module it belongs to is necessary. Contract: The docstring does not specify where this function lives. Layer: Database retrieval functions should reside in the database layer (`studio/database/`). Verdict: Not a defect unless there is a naming conflict or wrong usage.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.158,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4492,
+      "output_tokens": 183
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:54:15+00:00"
+}

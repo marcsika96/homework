@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 18,
+        "line_end": 19,
+        "concern": "The import for ClassEditForm is added but it is not used until line 230 where it is instantiated.",
+        "check": "Case: The code imports ClassEditForm and later uses it to create a form instance. Contract: No docstring or comment forbids importing unused modules, and the usage is visible in the same file. Layer: Imports are handled at module load time; there is no rule requiring lazy imports here.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.535,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4382,
+      "output_tokens": 127
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:52:49+00:00"
+}

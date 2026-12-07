@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/database/accounts.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/database/accounts.py",
+        "line_start": 27,
+        "line_end": 34,
+        "category": "transaction",
+        "severity": "medium",
+        "explanation": "When `retrieve_pending_registration` is called without `lock=True`, it fetches all rows and filters them in Python, allowing race conditions where two concurrent requests might both see the same registration as valid before either modifies it. This can lead to duplicate account creation or incorrect state transitions.",
+        "fix": "Add a default lock mechanism (e.g., `select_for_update()`) when retrieving registrations that will be modified, or ensure callers always pass `lock=True` for write operations."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.53,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4638,
+      "output_tokens": 245
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:54:06+00:00"
+}

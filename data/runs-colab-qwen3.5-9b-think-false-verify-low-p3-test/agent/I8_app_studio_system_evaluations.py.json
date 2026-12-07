@@ -1,0 +1,113 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/system/evaluations.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 217,
+        "line_end": 218,
+        "concern": "The code uses get_user_model()._default_manager.filter() to retrieve an account by email, but this may not be the correct approach given the context.",
+        "check": "Case: When a user submits registration data with an email that already exists as an Account, the code tries to retrieve it. Contract: The docstring of verify_email_uniqueness says it checks if 'an account exists for it', implying we should check for existing accounts. Layer: get_user_model() is the standard Django way to get the User model, but the comment references 'database.retrieveCredentialRecord' which doesn't exist - this suggests confusion about what object holds the email.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "a48ab578-cbf5-49b6-b229-73383f9867a9",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_pending_registration",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c96e1015-eb45-4400-a820-a51cd36dfd18",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_email_uniqueness",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "e99b2a2a-27e9-48d8-bafe-7fb4e5706d5e",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_verification_link_expiry",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "25929bdc-884d-4199-a12d-36508e7e26c2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def get_user_model",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7fbf6bbc-92bb-41e2-b65c-0f2da1f52b73",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 17,
+          "end_line": 40
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4a1394e6-8e00-4691-911d-a3cb3647834c",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/accounts.py",
+          "start_line": 63,
+          "end_line": 95
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ce8de94c-1c72-43d9-af0c-8a3e8545f136",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 1,
+          "end_line": 20
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fc3688a6-bb61-4fc0-9ece-728d10ff94d2",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/accounts.py",
+          "start_line": 94,
+          "end_line": 108
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 40.663,
+      "llm_calls": 4,
+      "tool_calls": 8,
+      "input_tokens": 26304,
+      "output_tokens": 825
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:56:33+00:00"
+}

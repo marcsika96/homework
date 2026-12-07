@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/page_views.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 25,
+        "line_end": 28,
+        "concern": "The imports for `retrieve_schedule`, `retrieve_teaching_schedule`, and `retrieve_class_registration_count` were moved from a single line to a multi-line block, but the original single-line import was removed.",
+        "check": "Case: The code now calls `retrieve_schedule()` in `display_annotated_schedule`. Contract: No docstring or comment claims these functions are unavailable. Layer: Imports belong at the top of the file; moving them is standard practice. Verdict: This is a refactoring, not a defect.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 5.953,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3852,
+      "output_tokens": 146
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:42+00:00"
+}

@@ -1,0 +1,142 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 52,
+        "line_end": 52,
+        "concern": "The lock_pass_ticket call passes registration but doesn't verify it exists before locking.",
+        "check": "Case: if store_class_registration fails or returns None, lock_pass_ticket would receive None. Contract: the docstring says the holder is the registration just stored, implying it should exist. Layer: no validation layer mentioned for this check.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 67,
+        "line_end": 67,
+        "concern": "The lock_pass_ticket call passes waiting_list_entry but doesn't verify it exists before locking.",
+        "check": "Case: if store_waiting_list_entry fails or returns None, lock_pass_ticket would receive None. Contract: the docstring says the holder is the waiting-list entry just stored, implying it should exist. Layer: no validation layer mentioned for this check.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      },
+      {
+        "line_start": 82,
+        "line_end": 84,
+        "concern": "The code retrieves registration and raises Http404 if None, but doesn't handle the case where lock_booking_records might fail silently.",
+        "check": "Case: if lock_booking_records fails to acquire a lock, the subsequent retrieve_class_registration would return None. Contract: the docstring says it has to run inside the request's transaction. Layer: booking locks are handled by the bookings module.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "20ac1b66-1ae6-4248-a583-27100204df76",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_pass_ticket",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "6ac6b812-e402-405b-8a46-c52390512b4f",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def return_pass_ticket",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "bf22bcd6-dd18-416b-8141-422b8eb8d267",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def store_class_registration",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c3164a96-46f6-442b-8c68-169f3abb9323",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def store_waiting_list_entry",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "20a75674-a91d-494d-821c-8dcab42d83b2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_booking_records",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "247adaa7-ab11-4208-a7bf-06e69aae2427",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_class_registration",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1343eb56-1eb6-4f57-9339-7e38695e53bb",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def remove_class_registration",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "76a9a271-5acd-40f3-b26c-c619e6c6596d",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/passes.py",
+          "start_line": 106,
+          "end_line": 145
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c094369e-94a3-40c9-8847-7ab33503a9a3",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/bookings.py",
+          "start_line": 1,
+          "end_line": 125
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 42.02,
+      "llm_calls": 3,
+      "tool_calls": 8,
+      "input_tokens": 18041,
+      "output_tokens": 945
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:46:14+00:00"
+}

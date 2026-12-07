@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/system/transactions.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 10,
+        "line_end": 16,
+        "concern": "The import statement for `select_promoted_entries` is added but the function is never used in the visible code.",
+        "check": "Case: The function is imported but not called anywhere in the file. Contract: No docstring or comment claims it must be used; unused imports are allowed. Layer: Imports are handled at module level, so a missing call here is not a defect.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.496,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4986,
+      "output_tokens": 117
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:25+00:00"
+}

@@ -1,0 +1,36 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/usecases/passes.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [],
+    "dropped": [],
+    "rejected": [
+      {
+        "line_start": 44,
+        "line_end": 47,
+        "concern": "The code catches `PassType.DoesNotExist` and returns a 400 error, but the docstring says a malformed pass type should be answered with 400.",
+        "check": "Case: if the form sends an invalid `pass_type_id`, `process_payment` is called. If that raises `DoesNotExist`, the code returns 400. Contract: the docstring states 'a pass type not on offer' must be answered with 400. Layer: input validation belongs here or in the form, but the handler must ensure it returns 400 for invalid types.",
+        "verdict": "not a defect",
+        "category": "other",
+        "severity": "low",
+        "explanation": "",
+        "fix": ""
+      }
+    ],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 6.297,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3810,
+      "output_tokens": 162
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:16+00:00"
+}

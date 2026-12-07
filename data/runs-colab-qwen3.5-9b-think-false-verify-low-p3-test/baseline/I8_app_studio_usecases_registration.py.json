@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/usecases/registration.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/usecases/registration.py",
+        "line_start": 35,
+        "line_end": 38,
+        "category": "other",
+        "severity": "high",
+        "explanation": "The docstring on lines 35-38 is syntactically invalid Python code (missing quotes around the string, broken sentence structure). This will cause a `SyntaxError` when the module is imported, preventing the application from running.",
+        "fix": "Replace lines 35-38 with a valid docstring describing the GET and POST behaviors for the register endpoint."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.181,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4008,
+      "output_tokens": 190
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:54:49+00:00"
+}

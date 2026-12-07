@@ -1,0 +1,97 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/backend/accounts.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [
+      {
+        "tool_call_id": "c16c012d-1e3d-4d35-8230-83ddccdf0f68",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Role|Role\\.",
+          "directory": "app/studio/backend"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "2bc96f30-445b-4f47-b0c2-5425af2e9d2c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "VERIFICATION_LINK_LIFETIME",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "037d18a4-01f2-4d94-b4f8-0ce25c79f5e7",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "verify_registration_data|verify_email_uniqueness|verify_requested_role|generate_verification_link|verify_verification_link_expiry|verify_teacher_request_decision",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "89b199d4-6849-44a8-8d4e-e91a33a7d808",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/roles.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "93426d50-d35e-49f2-a14b-c4cd8ac9af22",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0efcee92-d775-4652-bcfb-9144eb8286ca",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/system/evaluations.py",
+          "start_line": 201,
+          "end_line": 313
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "ecd8e49b-2a81-4fa9-895c-8f5f44e852bc",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "retrieve_pending_registration",
+          "directory": "app/studio/database"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "a6b679c5-bf8d-4bc3-a1c5-15a0fdbaedab",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 55.241,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 59249,
+      "output_tokens": 786
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:47:48+00:00"
+}

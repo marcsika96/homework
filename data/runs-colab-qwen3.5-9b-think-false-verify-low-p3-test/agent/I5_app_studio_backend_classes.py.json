@@ -1,0 +1,124 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/backend/classes.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [],
+    "dropped": [
+      {
+        "file": "app/studio/backend/classes.py",
+        "line_start": 257,
+        "line_end": 272,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code uses occurrence.pk but the ClassOccurrence model's primary key field is named 'id', not 'pk'. This will cause an AttributeError when trying to access .pk on any occurrence object.",
+        "fix": "Change occurrence.pk to occurrence.id in line 266."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/backend/classes.py",
+          "line_start": 257,
+          "line_end": 272,
+          "category": "logic",
+          "severity": "high",
+          "explanation": "The code uses occurrence.pk but the ClassOccurrence model's primary key field is named 'id', not 'pk'. This will cause an AttributeError when trying to access .pk on any occurrence object.",
+          "fix": "Change occurrence.pk to occurrence.id in line 266."
+        },
+        "supported": false,
+        "reason": "In Django, every model instance provides a `.pk` property that returns the value of its primary key field regardless of whether the database column is named 'id' or something else. The `ClassOccurrence` model inherits from `models.Model`, so accessing `occurrence.pk` is valid and will not raise an AttributeError."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "30316c73-99d2-43ad-b9d4-a9c199b4da47",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "defaults\\.default_non_cancellable_window|defaults\\.default_minimum_attendance",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fd79cc77-9e83-4f95-8f14-9095185e61f2",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Occurrence|Occurrence\\(",
+          "directory": "app/studio/models"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "10e76e2f-0754-4992-8c2c-0d820bcdb3ae",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "resolve_class_policy\\(",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "7baebde9-c495-4cd9-99b5-e60036bd9ef7",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 61,
+          "end_line": 120
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "f8502d2e-aeff-49cb-971a-2064f14275c9",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "class Defaults|Defaults\\(",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "96c975dc-3802-4f67-99cd-ea591822ff08",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/classes.py",
+          "start_line": 120,
+          "end_line": 193
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "cc8ea086-2657-44a4-9f92-b35648a113b3",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "default_non_cancellable_window|default_minimum_attendance",
+          "directory": "app/studio"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0e91cbb9-d48f-40c0-b1ce-426d4bf8c532",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/models/settings.py",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 100.129,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 37951,
+      "output_tokens": 2323
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T14:16:32+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/backend/pages.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/pages.py",
+        "line_start": 83,
+        "line_end": 83,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code raises Http404 for an unknown occurrence_id, but the docstring explicitly states that 'any other request gets the schedule page'. This contradicts the intended behavior where unknown classes should redirect to the schedule page rather than returning a 404 error.",
+        "fix": "Replace `raise Http404(...)` with `return render(request, SCHEDULE_PAGE, {'kind': None})` or similar logic to show the schedule page instead."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 9.216,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4930,
+      "output_tokens": 214
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:52+00:00"
+}

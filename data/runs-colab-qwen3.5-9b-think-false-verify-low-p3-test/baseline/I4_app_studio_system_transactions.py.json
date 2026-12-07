@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/system/transactions.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 69,
+        "line_end": 73,
+        "category": "transaction",
+        "severity": "high",
+        "explanation": "If submit_pass_payment fails after store_pending_purchase commits, the pending purchase record remains orphaned in the database with no payment result, violating data integrity and potentially causing duplicate charges or lost state.",
+        "fix": "Wrap both store_pending_purchase and submit_pass_payment in a single transaction.atomic() block, and only commit after successfully storing the payment result."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.388,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4027,
+      "output_tokens": 223
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:50:09+00:00"
+}

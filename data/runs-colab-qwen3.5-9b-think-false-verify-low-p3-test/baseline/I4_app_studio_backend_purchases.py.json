@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I4:app/studio/backend/purchases.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/backend/purchases.py",
+        "line_start": 10,
+        "line_end": 17,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The function incorrectly treats any existing purchase as a 'repeat' regardless of whether it was just created or previously failed. If the retrieval returns a newly created purchase (e.g., due to race condition), it should return False, not True.",
+        "fix": "Add logic to check if the purchase is in a 'failed' or 'pending' state before returning True for repeat."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.245,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3591,
+      "output_tokens": 223
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:49:45+00:00"
+}
