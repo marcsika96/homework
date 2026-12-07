@@ -458,7 +458,7 @@ Update 2026-12-01: the complete version 2 runs (26 baseline and 26 agent records
 
 ## Parts 5 and 6: status (2026-11-16, evening)
 
-Written and committed: 5.1 to 5.4 (the `review` command, the reports, the error cases, the local path), 6.1 (resumable runner, `reviewgraph eval`) and 6.2 (the judge, `reviewgraph eval --judge`). `pytest` has 264 offline tests. Each exercise has a walkthrough in `walkthroughs/`, and what is known and not done is in `BACKLOG.md` with the reason.
+Written and committed: 5.1 to 5.4 (the `review` command, the reports, the error cases, the local path), 6.1 (resumable runner, `reviewgraph eval`) and 6.2 (the judge, `reviewgraph eval --judge`). `pytest` has 264 offline tests. What is known and not done is in `BACKLOG.md` with the reason.
 
 What a real model has shown so far:
 
