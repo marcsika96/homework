@@ -94,6 +94,7 @@ Working notes for ReviewGraph. Decisions, problems and their fixes go here as th
 | 2026-12-07 | Claude Code (Sonnet 5.5 subagent, medium effort) | At my request: labelled the 20 hand-check findings as an independent second LLM rater, without seeing my or Gemini's labels; merged into `data/handcheck.csv` as `sonnet_label` and `sonnet_reason`. |
 | 2026-12-07 | Claude Code | At my request: compared the judge's verdicts with the hand check (agreement, 3×3 table, the judge's reasons where it disagrees), added `remaining_for_handcheck` and `--rest-of` to the sampler with a test, drew `data/handcheck_rest.csv` (11 findings), and started Sonnet 5.5 (medium) on the same 11 without my labels. |
 | 2026-12-07 | Gemini 4 Hydrogen (Gemini app, high setting) | Drafted the labels of the other 11 judged test findings with the same prompt; I agreed with all 11. |
+| 2026-12-07 | Claude Code (Sonnet 5.5 subagent, medium effort) | At my request: labelled the other 11 judged test findings without seeing any other labels (all invalid); merged into `data/handcheck_rest.csv` after my labels were committed. |
 
 
 ## Decisions
