@@ -1,0 +1,121 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/system/evaluations.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 276,
+        "line_end": 292,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The code assumes `affected` has at least one element and accesses `affected[0]` without checking, which will crash if no occurrences match the scope.",
+        "fix": "Add a check like `if not affected: return {}` before accessing `affected[0]`."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/evaluations.py",
+          "line_start": 276,
+          "line_end": 292,
+          "category": "error-handling",
+          "severity": "high",
+          "explanation": "The code assumes `affected` has at least one element and accesses `affected[0]` without checking, which will crash if no occurrences match the scope.",
+          "fix": "Add a check like `if not affected: return {}` before accessing `affected[0]`."
+        },
+        "supported": true,
+        "reason": "The code at line 280 accesses `affected[0]` immediately after retrieving `affected` from `retrieve_affected_occurrences` without checking if the list is empty. If the query returns no occurrences (e.g., invalid scope), this will raise an `IndexError`, causing a crash."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "ba9b3fdd-3dbe-46d8-b532-1d16428b749d",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def lock_affected_classes",
+          "directory": "app/studio/database/bookings.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "0252aaf9-4196-4d5b-abe2-e720233b20e1",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_affected_occurrences",
+          "directory": "app/studio/database/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "fa4d7bb1-b383-47b8-800c-2fc048c30697",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_rescheduling_notice_time",
+          "directory": "app/studio/database/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "96472161-d871-400d-adb7-84bbad58fe76",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_class_change_data",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "32b1b651-8fb3-4647-9256-fc1a52bf712c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_capacity_change",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "5316341d-7a2e-4997-95a3-06b2708a18c7",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def verify_rescheduling_notice",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "4a4f8973-eca5-4770-adfd-a885e30bac74",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def compute_rescheduled_occurrences",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "745ee3db-17ac-4e2b-8d97-ec26f6a264af",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def conflict_problems",
+          "directory": "app/studio/backend/classes.py"
+        },
+        "status": "executed"
+      }
+    ],
+    "stats": {
+      "latency_s": 159.976,
+      "llm_calls": 3,
+      "tool_calls": 8,
+      "input_tokens": 13829,
+      "output_tokens": 4254
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T15:34:15+00:00"
+}

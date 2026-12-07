@@ -1,0 +1,10 @@
+{
+  "S1": {"baseline": "missed", "agent": "missed"},
+  "S2": {"baseline": "missed", "agent": "missed"},
+  "S3": {"baseline": "missed", "agent": "missed"},
+  "S4": {"baseline": "found", "agent": "dropped"},
+  "S5": {"baseline": "missed", "agent": "missed"},
+  "S6": {"baseline": "missed", "agent": "missed"},
+  "S7": {"baseline": "found", "agent": "found"},
+  "S8": {"baseline": "missed", "agent": "open"}
+}

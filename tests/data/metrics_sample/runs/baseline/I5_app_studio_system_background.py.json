@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I5:app/studio/system/background.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/background.py",
+        "line_start": 29,
+        "line_end": 38,
+        "category": "logic",
+        "severity": "high",
+        "explanation": "The code assumes `retrieve_waiting_list(occurrence)` returns at least one entry, but if no dancer is waiting (e.g., due to race conditions or invalid input), accessing `[0]` will raise an IndexError. The function should check for the existence of a waiting list entry before proceeding.",
+        "fix": "Add a check: `entries = retrieve_waiting_list(occurrence); if not entries: return; entry = entries[0]`"
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 8.889,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 3595,
+      "output_tokens": 244
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:51:29+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I7:app/studio/system/evaluations.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/evaluations.py",
+        "line_start": 276,
+        "line_end": 291,
+        "category": "error-handling",
+        "severity": "high",
+        "explanation": "The newly added code performs multiple database operations (retrieving occurrences, locking classes, locking booking records) without wrapping them in a `try/except` block. If any of these operations fail (e.g., due to a missing record or concurrency issue), the exception will propagate unhandled, potentially leaving the system in an inconsistent state.",
+        "fix": "Wrap the new logic in a `try/except` block that rolls back the transaction and returns an appropriate error response if any operation fails."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 11.678,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 4127,
+      "output_tokens": 297
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:53:19+00:00"
+}

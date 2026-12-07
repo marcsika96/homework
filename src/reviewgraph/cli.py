@@ -7,11 +7,13 @@ Usage: reviewgraph review --repo <path> --commit <sha> [--system agent|baseline]
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from reviewgraph.baseline import review_baseline
 from reviewgraph.config import ConfigError, get_settings
 from reviewgraph.evaluation.judge import VERDICTS_PATH, finding_id, judge_runs, load_verdicts, select_for_judging
-from reviewgraph.evaluation.runner import RUNS_DIR, load_records, load_units, run_units
+from reviewgraph.evaluation.metrics import judge_labels, load_seeded_outcomes, render_metrics, sheet_labels
+from reviewgraph.evaluation.runner import ROOT, RUNS_DIR, load_records, load_units, run_units
 from reviewgraph.gitrepo import GitError, GitRepo
 from reviewgraph.graph import review_agent
 from reviewgraph.llm import OllamaError, check_ollama, get_chat_model
@@ -45,6 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--judge", action="store_true",
                           help="Review nothing; let the judge rate the stored findings that have no verdict yet")
     evaluate.add_argument("--verdicts", default=str(VERDICTS_PATH), help="File of the judge's verdicts")
+    evaluate.add_argument("--labels", nargs="+", default=[],
+                          help="Filled hand-check sheets; their labels are the main measure of the metrics")
+    evaluate.add_argument("--report", help="Also write the metrics as Markdown to this file")
     return parser
 
 
@@ -119,6 +124,36 @@ def run_review(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+SEEDED_OUTCOMES_PATH = ROOT / "data" / "seeded" / "found.json"
+# The columns of the hand-check sheets, by the name used in the tables.
+SHEET_COLUMNS = {"hand": "my_label", "sonnet": "sonnet_label", "gemini": "gemini_label"}
+
+
+def print_metrics(args: argparse.Namespace, units: list, systems: list[str], verdicts: dict) -> None:
+    sheets = [Path(path) for path in args.labels]
+    sources = {}
+    if sheets:
+        sources["hand"] = sheet_labels(sheets, SHEET_COLUMNS["hand"])
+    sources["judge"] = judge_labels(verdicts)
+    for name in ("sonnet", "gemini"):
+        if sheets:
+            sources[name] = sheet_labels(sheets, SHEET_COLUMNS[name])
+    sources = {name: labels for name, labels in sources.items() if labels}
+    seeded = None
+    if units and all(unit.increment.startswith("S") for unit in units) and SEEDED_OUTCOMES_PATH.exists():
+        seeded = load_seeded_outcomes(SEEDED_OUTCOMES_PATH)
+    if not sources and not seeded:
+        return
+    records = {system: load_records(units, system, runs_dir=args.runs) for system in systems}
+    markdown = render_metrics(len(units), records, sources or {"judge": {}}, verdicts, seeded)
+    print()
+    print(markdown)
+    if args.report:
+        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.report).write_text(markdown + "\n", encoding="utf-8")
+        print(f"Metrics written to {args.report}")
+
+
 def run_eval(args: argparse.Namespace) -> int:
     # Step 1: which units. The test set is used once, so it needs its own flag.
     try:
@@ -176,6 +211,16 @@ def run_eval(args: argparse.Namespace) -> int:
                   for result in results for finding in select_for_judging(result)]
         judged = [identifier for identifier in chosen if identifier in verdicts]
         print(f"    judge: {len(judged)} of {len(chosen)} selected findings have a verdict")
+
+    # Step 4: the metrics (6.5), with --cached only. They show the judge's labels,
+    # so `eval` and `eval --judge` never print them: a hand check done while the
+    # judge runs stays blind. The hand labels come first and are the main measure.
+    if args.cached:
+        try:
+            print_metrics(args, units, systems, verdicts)
+        except (OSError, ValueError) as e:
+            print(f"Error: cannot compute the metrics: {e}", file=sys.stderr)
+            return EXIT_BAD_INPUT
 
     if quota_used_up:
         print("Stopped: the daily quota is used up. Run the same command again tomorrow to continue.", file=sys.stderr)

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/system/transactions.py",
+    "system": "baseline",
+    "model": "qwen3.5:9b, reasoning false",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 203,
+        "line_end": 216,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The function accepts an email address and stores it without checking if a pending registration with that email already exists. This allows duplicate registrations to be created for the same email address, violating data integrity rules.",
+        "fix": "Add a check using `retrieve_pending_registration` (or similar) to ensure no existing pending registration exists for the provided email before storing the new one."
+      }
+    ],
+    "dropped": [],
+    "rejected": [],
+    "checks": [],
+    "trace": [],
+    "stats": {
+      "latency_s": 10.811,
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": 5483,
+      "output_tokens": 224
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": null,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T13:54:41+00:00"
+}

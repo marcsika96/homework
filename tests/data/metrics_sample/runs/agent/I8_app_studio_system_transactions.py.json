@@ -1,0 +1,179 @@
+{
+  "result": {
+    "unit_id": "I8:app/studio/system/transactions.py",
+    "system": "agent",
+    "model": "qwen3.5:9b, reasoning false, verifier low",
+    "findings": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 203,
+        "line_end": 203,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The code directly accesses data['password'] without checking if it exists or is non-empty, which could lead to hashing an empty password or raising a KeyError if the key is missing.",
+        "fix": "Add validation: `if not data.get('password') or len(data['password']) < 8: raise ValidationError('Password must be at least 8 characters.')` before hashing."
+      },
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 206,
+        "line_end": 207,
+        "category": "validation",
+        "severity": "high",
+        "explanation": "The code directly accesses data['name'] and data['email'] without checking if they exist or are non-empty, which could lead to KeyError or storing empty values.",
+        "fix": "Add validation: `if not data.get('name') or len(data['name'].strip()) < 2: raise ValidationError('Name must be at least 2 characters.')` and similarly for email."
+      }
+    ],
+    "dropped": [
+      {
+        "file": "app/studio/system/transactions.py",
+        "line_start": 208,
+        "line_end": 208,
+        "category": "validation",
+        "severity": "medium",
+        "explanation": "The code directly uses data['role'] without checking if it is a valid role value, which could lead to storing invalid roles in the database.",
+        "fix": "Add validation: `if role not in ['dancer', 'teacher']: raise ValidationError('Invalid role.')` before storing."
+      }
+    ],
+    "rejected": [],
+    "checks": [
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 203,
+          "line_end": 203,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The code directly accesses data['password'] without checking if it exists or is non-empty, which could lead to hashing an empty password or raising a KeyError if the key is missing.",
+          "fix": "Add validation: `if not data.get('password') or len(data['password']) < 8: raise ValidationError('Password must be at least 8 characters.')` before hashing."
+        },
+        "supported": true,
+        "reason": "The code at line 203 directly accesses `data['password']` without checking if the key exists or if the value is non-empty. This can raise a KeyError if the key is missing and allows hashing an empty password if the value is empty, which violates security best practices for password handling."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 206,
+          "line_end": 207,
+          "category": "validation",
+          "severity": "high",
+          "explanation": "The code directly accesses data['name'] and data['email'] without checking if they exist or are non-empty, which could lead to KeyError or storing empty values.",
+          "fix": "Add validation: `if not data.get('name') or len(data['name'].strip()) < 2: raise ValidationError('Name must be at least 2 characters.')` and similarly for email."
+        },
+        "supported": true,
+        "reason": "The code accesses dictionary keys `data['name']` and `data['email']` directly without checking for existence or content validation, which can cause a KeyError if keys are missing or store invalid data if empty strings are passed. This violates standard input validation practices and can lead to crashes or data integrity issues."
+      },
+      {
+        "finding": {
+          "file": "app/studio/system/transactions.py",
+          "line_start": 208,
+          "line_end": 208,
+          "category": "validation",
+          "severity": "medium",
+          "explanation": "The code directly uses data['role'] without checking if it is a valid role value, which could lead to storing invalid roles in the database.",
+          "fix": "Add validation: `if role not in ['dancer', 'teacher']: raise ValidationError('Invalid role.')` before storing."
+        },
+        "supported": false,
+        "reason": "Not enough context: The model definition for `PendingRegistration` (likely in `studio/models/accounts.py`) is not provided in `<looked_up>`, so it cannot be verified whether the `role` field is a `ForeignKey` to a `Role` model (which would enforce validation automatically) or a `CharField` that accepts arbitrary strings. Without seeing the model schema, we cannot confirm if Django validates the role value or if storing invalid roles is possible."
+      }
+    ],
+    "trace": [
+      {
+        "tool_call_id": "bf157b04-d864-4107-9d47-fee57f8b94ac",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def make_password",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "c53dfd3a-9543-41e0-afa9-aa4554696ca5",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def generate_verification_link",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "370a3103-4d26-4f63-8422-8af2c535119b",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def store_pending_registration",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "76827ccd-fb79-4ed8-a2c3-3f7ded0e8ca1",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def retrieve_pending_registration",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "dd8f64ad-9173-42be-a54d-63345253704c",
+        "tool_name": "search_code",
+        "tool_args": {
+          "pattern": "def activate_pending_registration",
+          "directory": "app"
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "158f6f01-7b63-4ac4-aed0-219053bc71c0",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/backend/accounts.py",
+          "start_line": 84,
+          "end_line": 100
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "206d6393-8228-4738-bf5e-14f90bb9c94f",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 37,
+          "end_line": 60
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "1b3a7297-9fc6-4fa1-a8b5-f622838175e8",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 17,
+          "end_line": 45
+        },
+        "status": "executed"
+      },
+      {
+        "tool_call_id": "91d06c32-bd92-4dc6-bab3-c10e9bafda41",
+        "tool_name": "read_file",
+        "tool_args": {
+          "path": "app/studio/database/accounts.py",
+          "start_line": 72,
+          "end_line": 90
+        },
+        "status": "budget_exceeded"
+      }
+    ],
+    "stats": {
+      "latency_s": 673.296,
+      "llm_calls": 6,
+      "tool_calls": 8,
+      "input_tokens": 34558,
+      "output_tokens": 18765
+    },
+    "error": null
+  },
+  "prompt_version": "3",
+  "max_tool_calls": 8,
+  "code_version": "317f0ede0cfc44ba55467471e6419838873df1ba",
+  "timestamp": "2026-12-04T16:08:32+00:00"
+}
