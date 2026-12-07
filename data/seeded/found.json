@@ -6,5 +6,5 @@
   "S5": {"baseline": "missed", "agent": "missed"},
   "S6": {"baseline": "missed", "agent": "missed"},
   "S7": {"baseline": "found", "agent": "found"},
-  "S8": {"baseline": "missed", "agent": "open"}
+  "S8": {"baseline": "missed", "agent": "found"}
 }

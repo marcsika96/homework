@@ -47,8 +47,8 @@ Judge: 11 judgements, 78,145 / 26,173 tokens in / out. Total at gemini-3.8-flash
 
 | Outcome | baseline | agent |
 |---|---|---|
-| found | 2 | 1 |
+| found | 2 | 2 |
 | dropped | 0 | 1 |
 | missed | 6 | 5 |
-| open | 0 | 1 |
+| open | 0 | 0 |
 
