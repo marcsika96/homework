@@ -485,6 +485,48 @@ Not done yet:
 1. The 4.4 checkpoint with the real model: `scripts/try_baseline.py 20` against `scripts/try_agent.py 20`, and one run with a broken API key. `review_agent`, the usage callback, the retry policy and the prompt section about the tools have not run against Gemini, because the daily quota was used up.
 2. The daily quota of 20 requests against an evaluation of several hundred. The plan is Google Colab with a larger open model for the evaluation, and the offline tests plus the 20 requests per day until then (see the last entry of Problems). Colab is not tried yet.
 
+## Demo video (2026-12-08)
+
+I recorded it (OBS, 720p60), and Claude Code cut it and made the subtitles at my request. The video files are too large for the repository; they are in `C:\Users\marcs\Videos\`:
+
+- `2026-12-08 11-29-10.mp4`: the first recording (17:10). `2026-12-08 11-29-10 cut.mp4` (8:48) is the same recording with my five cuts removed (3:00-3:25, 3:46-8:40, 9:05-10:38, 10:40-11:50, 12:21-12:41).
+- `2026-12-08 14-43-34.mp4`: the architecture part, re-recorded. `2026-12-08 14-43-34 cut.mp4` is the same without 0:33-0:51 (my cut).
+- `2026-12-08 15-10-26.mp4`: the evaluation part, re-recorded over the Markdown preview of `EVALUATION.md`. The terminal output did not look good and was hard to explain.
+- **`ReviewGraph video final (subtitled).mp4`** (4:57): the one to upload. `ReviewGraph video final.mp4` is the same without subtitles, and `ReviewGraph video final.srt` holds the subtitles.
+- `ReviewGraph video build\`: the cut list (`plan_final_v3.txt`, current; the earlier `plan_final.txt` has no edge case, `plan_final_v2.txt` no `read_file` sentence: file, start and end in seconds), `remap_srt.py` (moves the subtitles from one cut list to another), `assemble.py` (ffmpeg trim and concat) and the transcripts.
+  - Rebuild: `python assemble.py "<out>.mp4" plan_final_v3.txt`.
+  - Burn in the subtitles with ffmpeg's `subtitles` filter (Arial 15, half-transparent box).
+
+How the 8:48 came down to 4:53:
+- **My decision:** re-record the architecture and the evaluation parts, the two weakest ones.
+- **Claude's proposal, accepted by me:**
+  - shorten the pauses in the architecture part to 0.4 s;
+  - in the demo, cut the three waits for the model, "we are here at the repository" and the garbled summary sentence (the summary is on screen);
+  - drop the edge cases;
+  - keep only the outlook of the reflection.
+- **The evaluation recording, cut to about 60 s:** out went the opening sentence, "that was way not enough to work with", a false start and two lead-ins ("here are the results of the hand check", "I had a failure case").
+- **Overlap** (my remark) between the new evaluation part and the old reflection:
+  - the evaluation part keeps the numbers, and the failure case with its reason;
+  - the outlook keeps the fix: "What I would change: give the self-check the file's top-level definitions, and try a stronger model as reviewer and judge";
+  - removed: "We can fix this…" from the evaluation part, and "neither system found real defects… so the hand check was necessary" from the reflection.
+
+Subtitles: made from a local Whisper transcript (`faster-whisper`, `small.en`). Claude corrected the words Whisper misheard:
+- "budget" for "project";
+- "file's top-level" for "five stop level";
+- "a median of" for "at the end of";
+- "verbose" and "seeded";
+- the node names.
+
+"What I would change" (for "But I would change") is my correction.
+
+**The edge case, added back (same day, my decision):** the brief asks for "a live demo with one edge or failure case", and the video criterion of the grading is "shows a real run and an edge case". Dropping the edge cases had been Claude's mistake.
+- Added: the commit without Python changes ("Here we have a commit where there is no Python change inside, so this is also not reviewed, and it was fast: no quota used"), about 13 s with the pauses shortened. The unknown-commit error is visible on screen above it.
+- Removed: the demo sentence "Now we had another lookup, which is a read_file… from line 60 to line 120, and it was executed". The step stays visible on screen.
+- Result: 4:50. I remapped the subtitles onto the new cut and checked the joins with a transcript.
+- Then (my decision) the `read_file` sentence came back without the line numbers: "Now we had another lookup, which is a read_file. It wants to read classes.py." ("from line 60 to line 120, and it was executed" stays cut). Result: **4:57**.
+
+**Uploaded (same day):** I put the subtitled video on Google Drive and the link into `VIDEO.md`. Claude checked that the link opens without signing in: an anonymous request gets the file page, not the sign-in page.
+
 ## Problems
 
 - 2026-11-12: `gemini-3.8-flash` was not usable in the afternoon: `503 UNAVAILABLE` ("model is currently experiencing high demand") and `504 DEADLINE_EXCEEDED`, even for a 48-token request. The same review request sent to the other models at 15:40: `gemini-3.8-flash` 504 after 94 s; `gemini-3.7-flash` 503; `gemini-3.6-flash` 503 (and it ignores `temperature`); `gemini-2.5-flash` 404, no longer available; `gemini-3.5-flash` OK in 24 s; `gemini-3.5-flash-lite` OK in 6.5 s, but it ignores `temperature` and does not think. The checkpoint was run with `GEMINI_MODEL=gemini-3.5-flash`.
