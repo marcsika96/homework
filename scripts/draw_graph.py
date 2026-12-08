@@ -26,7 +26,7 @@ The review of one changed file is a LangGraph state graph. This diagram is gener
 
 | Node | LLM calls | What it does |
 |------|-----------|--------------|
-| `load_context` | 0 | Reads the diff of the file and `AGENTS.md` at the reviewed commit and starts the conversation. |
+| `load_context` | 0 | Reads the diff of the file and the code rules of `AGENTS.md` (its "Implementation" and "Styling" sections) at the reviewed commit. Starts the conversation with the review request and the look-up request. |
 | `lookup` | 1 per round | The model asks for read-only tools, or says it has enough context. |
 | `run_tools` | 0 | Runs the requested tool calls while the budget lasts and refuses the rest. |
 | `write_findings` | 1 | Turns the conversation into a structured list of draft findings. |
